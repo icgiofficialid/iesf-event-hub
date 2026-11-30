@@ -14,6 +14,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import GelembungKurasi from "@/components/kurasi/GelembungKurasi"; // gelembung Proses Kurasi (pola situs IYSA)
 import GulirHalus from "@/components/iesf/gerak/GulirHalus";
+import LatarGradien from "@/components/iesf/gerak/LatarGradien";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -66,6 +67,7 @@ const App = () => (
           <BrowserRouter>
             <ScrollToTop />
             <GulirHalus />
+            <LatarGradien />
             <GelembungKurasi />
             <Routes>
               {/* Main */}

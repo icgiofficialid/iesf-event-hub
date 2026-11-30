@@ -58,6 +58,13 @@
     --grid-minor: 233 30% 30% / 0.18;
     --grid-major: 233 30% 40% / 0.22;
 
+    /* Latar gradien — gelap: biru swoosh & tinta menyala, bintang redup. */
+    --lg-dasar-atas: 228 60% 16%;
+    --lg-1: 224 85% 45% / 0.45;
+    --lg-2: 245 70% 42% / 0.40;
+    --lg-3: 200 90% 45% / 0.28;
+    --lg-4: 43 95% 51% / 0.16;
+
     --gradient-hero: linear-gradient(180deg, hsl(233 52% 8%) 0%, hsl(233 48% 11%) 100%);
     --gradient-mesh: none;
     --gradient-line: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.5), transparent);
@@ -114,6 +121,13 @@
   --grid-minor: 220 40% 45% / 0.07;
   --grid-major: 220 40% 45% / 0.13;
 
+  /* Latar gradien — terang: krem dengan biru muda dan kuning bintang. */
+  --lg-dasar-atas: 40 60% 97%;
+  --lg-1: 218 90% 72% / 0.45;
+  --lg-2: 43 98% 62% / 0.42;
+  --lg-3: 235 70% 70% / 0.32;
+  --lg-4: 195 85% 70% / 0.30;
+
   --shadow-panel: 0 1px 0 hsl(var(--border)), 0 22px 40px -30px hsl(236 55% 14% / 0.35);
   --shadow-glow: 0 0 0 1px hsl(var(--primary) / 0.18), 0 18px 40px -20px hsl(var(--primary) / 0.35);
 }
@@ -138,14 +152,6 @@
     @apply bg-background text-foreground antialiased;
     font-family: 'Instrument Sans', system-ui, sans-serif;
     font-feature-settings: "ss01", "cv11";
-    /* Kertas milimeter: garis halus 12 px, garis tebal 60 px. */
-    background-image:
-      linear-gradient(hsl(var(--grid-major)) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--grid-major)) 1px, transparent 1px),
-      linear-gradient(hsl(var(--grid-minor)) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--grid-minor)) 1px, transparent 1px);
-    background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
-    background-position: -1px -1px;
   }
 
   ::selection {
@@ -300,6 +306,41 @@
   }
 
   .preserve-3d { transform-style: preserve-3d; }
+
+  /* ── Latar gradien bergerak (LatarGradien.tsx) ───────────────────
+     Gumpalan warna logo yang kabur dan melayang pelan. Yang dianimasikan
+     hanya transform, jadi dikerjakan GPU tanpa melukis ulang layar. */
+  .latar-gradien {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 80% at 50% 0%, hsl(var(--lg-dasar-atas)) 0%, transparent 70%),
+      hsl(var(--background));
+  }
+  .latar-gradien > span {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(90px);
+    will-change: transform;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+  .lg-1 { width: 62vmax; height: 62vmax; left: -18vmax; top: -22vmax; background: hsl(var(--lg-1)); animation: lgMelayang1 26s; }
+  .lg-2 { width: 54vmax; height: 54vmax; right: -16vmax; top: 18vh; background: hsl(var(--lg-2)); animation: lgMelayang2 32s; }
+  .lg-3 { width: 46vmax; height: 46vmax; left: 22vw; bottom: -20vmax; background: hsl(var(--lg-3)); animation: lgMelayang3 29s; }
+  .lg-4 { width: 34vmax; height: 34vmax; left: 46vw; top: 30vh; background: hsl(var(--lg-4)); animation: lgMelayang4 22s; }
+  .latar-gradien::after {
+    /* Butir halus supaya gradien tidak bergaris (banding). */
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
   .perspective { perspective: 1200px; }
 }
 
@@ -309,6 +350,28 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ── Keyframes latar gradien ──────────────────────────────────────── */
+@keyframes lgMelayang1 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(18vw, 12vh, 0) scale(1.15); }
+  100% { transform: translate3d(8vw, 30vh, 0) scale(0.95); }
+}
+@keyframes lgMelayang2 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-22vw, 18vh, 0) scale(0.9); }
+  100% { transform: translate3d(-10vw, -14vh, 0) scale(1.12); }
+}
+@keyframes lgMelayang3 {
+  0%   { transform: translate3d(0, 0, 0) scale(1.05); }
+  50%  { transform: translate3d(-16vw, -24vh, 0) scale(1.2); }
+  100% { transform: translate3d(20vw, -8vh, 0) scale(0.9); }
+}
+@keyframes lgMelayang4 {
+  0%   { transform: translate3d(0, 0, 0) scale(0.9); }
+  50%  { transform: translate3d(-24vw, 20vh, 0) scale(1.25); }
+  100% { transform: translate3d(14vw, -18vh, 0) scale(1); }
 }
 
 /* ── Keyframes (dipakai halaman lama) ─────────────────────────────── */

@@ -66,7 +66,7 @@ const SiteNavbar = () => {
           : "max-w-[1400px] border-transparent bg-transparent",
       )}>
         <Link to="/" className="group flex items-center gap-2 pl-2" aria-label="IESF home">
-          <motion.img src="/logo.png" alt="IESF" className="h-8 w-auto object-contain"
+          <motion.img src="/logo.png" alt="IESF" className="h-8 w-auto object-contain dark:brightness-[1.8] dark:saturate-150"
             whileHover={{ rotate: -6, scale: 1.06 }} transition={{ type: "spring", stiffness: 300, damping: 14 }} />
           <span className="hidden font-mono text-[10px] uppercase leading-tight tracking-[0.18em] text-muted-foreground sm:block">
             Engineering<br />Science Fair
