@@ -37,6 +37,7 @@ import Guide        from "@/pages/guide";
 import Register     from "@/pages/Register.tsx";
 import UpcomingEvents from "./pages/UpcomingEvents";
 import PastEvents   from "./pages/PastEvents";
+import PastEventDetail from "./pages/PastEventDetail";
 import ScrollToTop  from "./components/iesf/ScrollToTop.tsx";
 import News from "@/pages/News";
 import NewsDetailPage from "@/pages/NewsDetailPage";
@@ -71,6 +72,7 @@ const App = () => (
               {/* Event Portal */}
               <Route path="/events"      element={<UpcomingEvents />} />
               <Route path="/past-events" element={<PastEvents />} />
+              <Route path="/past-events/:slug" element={<PastEventDetail />} />
 
               {/* ── Event detail routes ──────────────────────────── */}
               {/* ✏️  Tambahkan route event baru di sini             */}

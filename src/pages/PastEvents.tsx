@@ -4,6 +4,7 @@
 
 import { Search } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import SiteShell from "@/components/iesf/SiteShell";
 import SectionReveal from "@/components/iesf/SectionReveal";
 import { useEvents } from "@/hooks/useEvents";
@@ -78,7 +79,7 @@ const PastEvents = () => {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {pastEvents.map((event, i) => (
               <SectionReveal key={event.id} delay={i * 0.07}>
-                <div className="rounded-2xl border border-border/70 bg-panel overflow-hidden opacity-80 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-300">
+                <Link to={`/past-events/${event.slug}`} className="block rounded-2xl border border-border/70 bg-panel overflow-hidden opacity-80 grayscale hover:grayscale-0 hover:opacity-100 hover:border-primary/50 transition-all duration-300">
                   <div className={`h-44 bg-gradient-to-br ${event.coverGradient} flex items-end p-4`}>
                     <div>
                       <p className="text-white/60 text-[10px] uppercase tracking-widest">{event.subtitle}</p>
@@ -88,8 +89,9 @@ const PastEvents = () => {
                   <div className="p-4 space-y-1.5 text-xs text-muted-foreground">
                     <p>📍 {event.location}</p>
                     <p>📅 {event.dateRange}</p>
+                    <p className="pt-1 font-semibold text-primary">Gallery & Curation →</p>
                   </div>
-                </div>
+                </Link>
               </SectionReveal>
             ))}
           </div>
