@@ -1,273 +1,359 @@
 // ================================================================
-// Index.tsx — Main flow dengan dynamic event dari EVENTS_REGISTRY
+// Index.tsx — beranda IESF
+//
+// Urutan: hero dengan objek orbit 3D → pita kata berjalan (ikut arah
+// gulir) → "Tentang" dengan kartu bertumpuk 3D → event mendatang
+// (bergeser mendatar saat digulir) → mitra (pita logo) → berita
+// editorial (gambar mengikuti kursor) → ajakan penutup.
+// Data tetap dari EVENTS_REGISTRY (+ dashboard) dan newsItems.
 // ================================================================
-
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useScroll } from "framer-motion";
-import { X, ArrowRight, MapPin, Calendar, } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform,
+  type MotionValue,
+} from "framer-motion";
+import { X, ArrowRight, ArrowUpRight, MapPin, Calendar } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
 import SiteShell from "@/components/iesf/SiteShell";
 import SectionReveal from "@/components/iesf/SectionReveal";
-import {pageMeta } from "@/components/iesf/siteData";
+import TeksMuncul from "@/components/iesf/gerak/TeksMuncul";
+import PitaBerjalan from "@/components/iesf/gerak/PitaBerjalan";
+import KartuMiring from "@/components/iesf/gerak/KartuMiring";
+import { pageMeta } from "@/components/iesf/siteData";
 import { useLang } from "@/components/LanguageProvider";
+import { useTheme } from "@/components/ThemeProvider";
 import { getVisibleEvents, type EventMeta } from "@/config/eventRegistry";
 import { newsItems } from "@/config/newsData";
+import { cn } from "@/lib/utils";
+
+const AdeganOrbit = lazy(() => import("@/components/iesf/gerak/AdeganOrbit"));
 
 const ORGANIZER_LOGOS: { name: string; url: string; width?: number }[] = [
-  {
-    name: "Indonesian Centre for Giftedness Innovation (ICGI)",
-    url: "https://res.cloudinary.com/dwhobhexj/image/upload/v1778572483/Logo_ICGI_Bg_Transparant_1_rdvff1.png",
-    width: 100,
-  },
-  {
-    name: "INDONESIAN YOUNG SCIENTIST ASSOCIATION (IYSA)",
-    url: "https://res.cloudinary.com/dwhobhexj/image/upload/v1778572483/logo_IYSA_bagus_e6uai3.png",
-    width: 100,
-  },
-  {
-    name: "Faculty of Engineering and Technology, IPB University",
-    url: "https://res.cloudinary.com/dwhobhexj/image/upload/v1778572483/Logo_IPB_1_bqies4.png",
-    width: 100,
-  },
+  { name: "Indonesian Centre for Giftedness Innovation (ICGI)", url: "https://res.cloudinary.com/dwhobhexj/image/upload/v1778572483/Logo_ICGI_Bg_Transparant_1_rdvff1.png", width: 100 },
+  { name: "INDONESIAN YOUNG SCIENTIST ASSOCIATION (IYSA)", url: "https://res.cloudinary.com/dwhobhexj/image/upload/v1778572483/logo_IYSA_bagus_e6uai3.png", width: 100 },
+  { name: "Faculty of Engineering and Technology, IPB University", url: "https://res.cloudinary.com/dwhobhexj/image/upload/v1778572483/Logo_IPB_1_bqies4.png", width: 100 },
 ];
 
-// ── EVENT CARD — elevated poster style ────────────────────────────
-const EventCard = ({ event, index }: { event: EventMeta; index: number }) => {
-  const navigate = useNavigate();
-  const isOngoing = event.status === "ongoing";
+const PILAR = [
+  { kode: "A", judul: "Global Foundation", isi: "The advancement of science, technology, and engineering has become a vital foundation for the future of global society." },
+  { kode: "B", judul: "Innovation Platform", isi: "An international academic innovation platform emphasizing scientific exploration, engineering creativity, and interdisciplinary thinking." },
+  { kode: "C", judul: "Premier Showcase", isi: "A venue where participants showcase projects, demonstrate analytical skills, and receive evaluations from distinguished academic experts." },
+  { kode: "D", judul: "Innovation Ecosystem", isi: "Beyond competition: academic exhibitions, specialised workshops, and networking that outlive the event week." },
+  { kode: "E", judul: "Youth Innovation Festival", isi: "Not merely a contest — a festival celebrating education, cultural exchange, and the next generation of scientists and engineers." },
+];
 
-  return (
-    <SectionReveal delay={index * 0.07} className="h-full">
-      <motion.div
-        whileHover={{ y: -6, scale: 1.015 }}
-        transition={{ duration: 0.25, ease: "easeOut" }}
-        onClick={() => navigate(`/events/${event.slug}`)}
-        className="cursor-pointer group h-full"
-      >
-        {/* Poster card — aspect-ratio dipasang langsung di container terluar
-            supaya tinggi kartu SELALU konsisten berdasarkan lebar kolom,
-            tidak lagi bergantung pada tinggi konten di dalamnya. */}
-        <div className={`relative aspect-[3/4] rounded-2xl overflow-hidden shadow-lg group-hover:shadow-2xl transition-shadow duration-300 bg-gradient-to-br ${event.heroGradient ?? "from-primary/80 to-primary"}`}>
+const KATA_PITA = ["Engineering", "Science", "Invention", "Research", "Prototype", "Robotics", "Energy", "Environment"];
 
-          {/* Foto cover dari Cloudinary */}
-          {event.coverImage && (
-            <img
-              src={event.coverImage}
-              alt=""
-              className="absolute inset-0 w-full h-center h-full object-contain opacity-35"
-            />
-          )}
+// ── Label mono kecil dengan nomor bagian ──────────────────────────
+const LabelBagian = ({ no, children, className }: { no: string; children: React.ReactNode; className?: string }) => (
+  <div className={cn("section-label flex items-center gap-3", className)}>
+    <span className="text-foreground/50">{no}</span>
+    <span className="h-px w-8 bg-current opacity-50" />
+    {children}
+  </div>
+);
 
-          {/* Noise texture overlay */}
-          <div className="absolute inset-0 opacity-[0.06]"
-            style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E\")" }}
-          />
-          {/* Radial glows */}
-          <div className="absolute inset-0"
-            style={{ backgroundImage: "radial-gradient(ellipse at 85% 15%, rgba(255,255,255,0.22) 0%, transparent 55%), radial-gradient(ellipse at 15% 85%, rgba(255,255,255,0.12) 0%, transparent 45%)" }}
-          />
-
-          {/* Ongoing badge strip di atas */}
-          {isOngoing && (
-            <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-center gap-2 bg-amber-400/90 backdrop-blur-sm py-1.5">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
-              </span>
-              <span className="text-[10px] font-bold text-black uppercase tracking-widest">Ongoing Now</span>
-            </div>
-          )}
-
-          {/* Konten — mengisi penuh kotak aspect-ratio, flex-col justify-between */}
-          <div className={`relative h-full flex flex-col justify-between p-5 ${isOngoing ? "pt-9" : ""}`}>
-            {/* Top row */}
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 px-3 py-1 text-[10px] font-bold text-white uppercase tracking-widest">
-                <span className={`w-1.5 h-1.5 rounded-full shadow-[0_0_6px_rgba(251,191,36,0.8)] ${isOngoing ? "bg-green-400" : "bg-amber-400"}`} />
-                {(event as any).type ?? "Competition"}
-              </div>
-              <span className="text-white/30 text-[9px] tracking-[0.3em] font-black">IESF</span>
-            </div>
-
-            {/* Center decorative element */}
-            <div className="flex-1 flex items-center justify-center pointer-events-none select-none">
-              <p className="text-white/[0.06] text-[7rem] font-black leading-none tracking-tighter">
-                {event.subtitle.split(" ")[0]}
-              </p>
-            </div>
-
-            {/* Bottom info */}
-            <div className="space-y-1.5">
-              <div className="w-8 h-px bg-white/30 mb-3" />
-              <p className="text-white/50 text-[9px] uppercase tracking-[0.25em] font-semibold">{event.subtitle}</p>
-              <h3 className="text-white text-lg font-black leading-tight tracking-tight line-clamp-3">{event.title}</h3>
-              <div className="pt-1 space-y-1">
-                <div className="flex items-center gap-1.5">
-                  <MapPin className="h-2.5 w-2.5 text-white/50 shrink-0" />
-                  <p className="text-white/65 text-[11px] truncate">{event.location}</p>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Calendar className="h-2.5 w-2.5 text-white/50 shrink-0" />
-                  <p className="text-white/50 text-[11px]">{event.dateRange}</p>
-                </div>
-              </div>
-
-              {/* CTA strip */}
-              <div className="mt-3 flex items-center justify-between rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-2 group-hover:bg-white/18 transition-colors">
-                <span className="text-white/80 text-[10px] font-semibold uppercase tracking-wider">View Details</span>
-                <ArrowRight className="h-3 w-3 text-white/60 group-hover:translate-x-0.5 transition-transform" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-    </SectionReveal>
-  );
-};
-
-//========== 0RGENIZED BY CAROUSEL — klik untuk lightbox ==========
-
-const OrganizerCarousel = ({ lang }: { lang: "en" | "id" }) => {
-  const [selected, setSelected] = useState<typeof ORGANIZER_LOGOS[0] | null>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-
-  // Duplikasi cukup banyak agar selalu penuh layar
-  const items = [...ORGANIZER_LOGOS, ...ORGANIZER_LOGOS, ...ORGANIZER_LOGOS, ...ORGANIZER_LOGOS];
+// ── HERO ──────────────────────────────────────────────────────────
+const Hero = ({ next }: { next?: EventMeta }) => {
+  const { theme } = useTheme();
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const yTeks = useTransform(scrollYProgress, [0, 1], ["0%", "35%"]);
+  const pudar = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const [koor, setKoor] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    // Lebar satu set logo (bukan duplikat)
-    const singleSetWidth = track.scrollWidth / 4;
-    let start: number | null = null;
-    let pos = 0;
-    let raf: number;
-    const speed = 0.5; // px per frame — naikkan untuk lebih cepat
-
-    const step = (ts: number) => {
-      if (start === null) start = ts;
-      pos += speed;
-      if (pos >= singleSetWidth) pos = 0; // reset ke titik awal seamlessly
-      track.style.transform = `translateX(-${pos}px)`;
-      raf = requestAnimationFrame(step);
-    };
-
-    raf = requestAnimationFrame(step);
-
-    // Pause on hover
-    const pause = () => cancelAnimationFrame(raf);
-    const resume = () => { raf = requestAnimationFrame(step); };
-    track.addEventListener("mouseenter", pause);
-    track.addEventListener("mouseleave", resume);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      track.removeEventListener("mouseenter", pause);
-      track.removeEventListener("mouseleave", resume);
-    };
+    const f = (e: PointerEvent) => setKoor({ x: Math.round((e.clientX / window.innerWidth) * 1000), y: Math.round((e.clientY / window.innerHeight) * 1000) });
+    window.addEventListener("pointermove", f, { passive: true });
+    return () => window.removeEventListener("pointermove", f);
   }, []);
 
   return (
-    <section className="relative py-16 md:py-24 overflow-hidden border-y border-border/30">
-      <div className="absolute inset-0 bg-surface/20" />
+    <section ref={ref} className="relative -mt-[72px] overflow-hidden pt-[72px]">
+      <div className="container grid min-h-[calc(100svh-24px)] items-center gap-6 py-10 lg:grid-cols-[1.05fr_1fr] lg:py-0">
+        <motion.div style={{ y: yTeks, opacity: pudar }} className="relative z-10 order-2 lg:order-1">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
+            className="inline-flex items-center gap-2 rounded-full border border-foreground/20 bg-surface px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em]">
+            <span className="h-2 w-2 animate-blink rounded-full bg-accent ring-1 ring-foreground/40" />
+            International Engineering Science Fair · by ICGI
+          </motion.div>
 
-      <div className="container relative z-10 mb-10 text-center space-y-3">
-        <SectionReveal>
-          <h2
-            className="text-2xl md:text-3xl font-semibold text-foreground mt-2"
-            style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 600 }}
-          >
-            {lang === "id" ? "Mitra & Penyelenggara" : "Our Partner"}
-          </h2>
-          <div className="flex justify-center mt-3">
-            <div className="h-px w-12 bg-foreground/20" />
+          <TeksMuncul as="h1" langsung tunda={0.15} sorot={["stage."]}
+            teks="Engineer the idea. Defend it on a world stage."
+            className="mt-6 text-[clamp(2.6rem,6.2vw,5.4rem)] font-bold leading-[0.92]" />
+
+          <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.75 }}
+            className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            A global portal for academic innovation competitions. Find a fair, register your team, and present your
+            project to jurors from across the world.
+          </motion.p>
+
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.9 }}
+            className="mt-9 flex flex-wrap gap-4">
+            <Link to="/register" className="btn-star">Register your team <ArrowUpRight className="h-4 w-4" /></Link>
+            <Link to="/events" className="btn-line">See upcoming fairs <ArrowRight className="h-4 w-4" /></Link>
+          </motion.div>
+
+          {next && (
+            <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 1.1 }}
+              className="mt-12 grid max-w-xl grid-cols-3 divide-x divide-foreground/15 border-y border-foreground/15 font-mono text-[11px] uppercase tracking-[0.12em]">
+              {[["Next fair", next.subtitle || next.title], ["Where", next.location.split(",")[0]], ["Status", next.registrationOpen ? "Registration open" : next.status === "ongoing" ? "Happening now" : "Coming soon"]].map(([k, v]) => (
+                <div key={k} className="px-3 py-3 first:pl-0">
+                  <dt className="text-muted-foreground">{k}</dt>
+                  <dd className="mt-1 truncate normal-case tracking-normal text-foreground">{v}</dd>
+                </div>
+              ))}
+            </motion.dl>
+          )}
+        </motion.div>
+
+        {/* Objek 3D di dalam bingkai gambar teknik */}
+        <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+          className="crop-marks relative order-1 aspect-square w-full lg:order-2">
+          <Suspense fallback={null}>
+            <AdeganOrbit gelap={theme === "dark"} gulir={scrollYProgress} className="absolute inset-0" />
+          </Suspense>
+          <div className="pointer-events-none absolute left-3 top-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            Fig. 01 — Orbit of ideas
           </div>
-        </SectionReveal>
+          <div className="pointer-events-none absolute bottom-3 right-3 text-right font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            x {String(koor.x).padStart(4, "0")} · y {String(koor.y).padStart(4, "0")}
+          </div>
+        </motion.div>
       </div>
 
-      {/* Fade edge */}
-      <div
-        className="absolute left-0 top-0 bottom-0 w-24 z-10 pointer-events-none"
-        style={{ background: "linear-gradient(to right, hsl(var(--background)), transparent)" }}
-      />
-      <div
-        className="absolute right-0 top-0 bottom-0 w-24 z-10 pointer-events-none"
-        style={{ background: "linear-gradient(to left, hsl(var(--background)), transparent)" }}
-      />
+      <motion.div style={{ opacity: pudar }} className="pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 lg:flex">
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Scroll</span>
+        <span className="relative h-10 w-px overflow-hidden bg-foreground/20">
+          <motion.span className="absolute inset-x-0 top-0 h-1/2 bg-foreground" animate={{ y: ["-100%", "200%"] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }} />
+        </span>
+      </motion.div>
+    </section>
+  );
+};
 
-      {/* Track — overflow hidden di wrapper, bukan track */}
-      <div className="overflow-hidden">
-        <div
-          ref={trackRef}
-          className="flex items-center gap-8 py-2"
-          style={{ width: "max-content", willChange: "transform" }}
-        >
-          {items.map((logo, i) => (
-            <div
-              key={i}
-              onClick={() => setSelected(ORGANIZER_LOGOS[i % ORGANIZER_LOGOS.length])}
-              className="group flex items-center justify-center shrink-0 px-5 py-3 rounded-xl border border-border/30 bg-foreground/[0.03] hover:bg-foreground/[0.06] transition-colors duration-300 relative cursor-pointer"
-              style={{ minWidth: 150, height: 80 }}
-            >
-              <img
-                src={logo.url}
-                alt={logo.name}
-                width={logo.width ?? 110}
-                height={48}
-                className="object-contain transition-all duration-300 group-hover:opacity-20 group-hover:blur-sm"
-                style={{ maxHeight: 48, maxWidth: logo.width ?? 110 }}
-              />
-              <span
-                className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-[9px] font-semibold tracking-wider uppercase text-foreground px-3 text-center pointer-events-none leading-tight"
-                style={{ fontFamily: "'Cinzel', serif" }}
-              >
-                {logo.name}
-              </span>
-            </div>
-          ))}
+// ── PITA KATA ─────────────────────────────────────────────────────
+const PitaKata = () => (
+  <section aria-hidden className="relative -rotate-[1.5deg] border-y border-foreground/80 bg-foreground py-3 text-background">
+    <PitaBerjalan laju={2.6}>
+      {KATA_PITA.map((k) => (
+        <span key={k} className="mx-6 inline-flex items-center gap-6 font-display text-[clamp(2.2rem,6vw,5rem)] font-bold uppercase leading-none">
+          {k}<span className="text-accent">✦</span>
+        </span>
+      ))}
+    </PitaBerjalan>
+    <div className="mt-2 opacity-90">
+      <PitaBerjalan laju={-2}>
+        {KATA_PITA.map((k) => (
+          <span key={k} className="mx-6 inline-flex items-center gap-6 font-mono text-sm uppercase tracking-[0.3em]">
+            {k} / {k.length.toString().padStart(2, "0")}
+          </span>
+        ))}
+      </PitaBerjalan>
+    </div>
+  </section>
+);
+
+// ── TENTANG: kartu bertumpuk ──────────────────────────────────────
+const KartuPilar = ({ p, i, total, progres }: { p: typeof PILAR[number]; i: number; total: number; progres: MotionValue<number> }) => {
+  const mulai = i / total;
+  const skala = useTransform(progres, [mulai, 1], [1, 1 - (total - i) * 0.04]);
+  const miring = useTransform(progres, [mulai, Math.min(1, mulai + 0.35)], [0, -8]);
+  const gelap = i % 2 === 1;
+  return (
+    <div className={cn("sticky", i < total - 1 && "mb-[14vh]")} style={{ top: `calc(7rem + ${i * 28}px)` }}>
+      <motion.article style={{ scale: skala, rotateX: miring, transformPerspective: 1200 }}
+        className={cn("crop-marks flex h-[min(62vh,480px)] origin-top flex-col justify-between rounded-[28px] border p-7 md:p-10",
+          gelap ? "border-foreground bg-foreground text-background" : "border-foreground/25 bg-surface")}>
+        <div className="flex items-start justify-between gap-6 font-mono text-[11px] uppercase tracking-[0.2em] opacity-70">
+          <span>Pillar {p.kode}</span>
+          <span>{String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
+        </div>
+        <div>
+          <h3 className="max-w-2xl text-4xl font-bold leading-[0.95] md:text-6xl">{p.judul}</h3>
+          <p className={cn("mt-6 max-w-xl text-base leading-relaxed md:text-lg", gelap ? "text-background/75" : "text-muted-foreground")}>{p.isi}</p>
+        </div>
+        <span className={cn("font-display text-7xl font-extrabold leading-none md:text-8xl", gelap ? "text-accent" : "text-outline")}>{p.kode}</span>
+      </motion.article>
+    </div>
+  );
+};
+
+const Tentang = () => {
+  const { lang } = useLang();
+  const meta = pageMeta.about;
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  return (
+    <section className="container grid gap-10 py-24 md:py-32 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <div className="lg:sticky lg:top-28 lg:self-start">
+        <LabelBagian no="02">{meta.eyebrow[lang]}</LabelBagian>
+        <TeksMuncul teks={meta.title[lang]} className="mt-6 text-4xl font-bold leading-[0.98] md:text-6xl" />
+        <SectionReveal delay={0.1}>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">{meta.description[lang]}</p>
+        </SectionReveal>
+        <div className="mt-10 hidden h-1 w-full max-w-xs overflow-hidden rounded-full bg-foreground/10 lg:block">
+          <motion.div style={{ scaleX: scrollYProgress }} className="h-full origin-left bg-accent" />
         </div>
       </div>
+      <div ref={ref} className="relative">
+        {PILAR.map((p, i) => <KartuPilar key={p.kode} p={p} i={i} total={PILAR.length} progres={scrollYProgress} />)}
+      </div>
+    </section>
+  );
+};
 
-      {/* Lightbox */}
+// ── EVENT: tiket ─────────────────────────────────────────────────
+const TiketEvent = ({ event }: { event: EventMeta }) => {
+  const navigate = useNavigate();
+  const isOngoing = event.status === "ongoing";
+  const akronim = (event.subtitle || event.title).split(" ")[0];
+  return (
+    <KartuMiring className="h-full w-[min(84vw,360px)] shrink-0">
+      <button type="button" onClick={() => navigate(`/events/${event.slug}`)}
+        className={cn("group relative flex h-[500px] w-full flex-col overflow-hidden rounded-[26px] border border-foreground/80 bg-gradient-to-br text-left text-white", event.heroGradient ?? "from-[#23288A] to-[#1F5FD0]")}>
+        {event.coverImage && <img src={event.coverImage} alt="" className="absolute inset-0 h-full w-full object-contain opacity-25 mix-blend-luminosity" />}
+        <div className="noise absolute inset-0" />
+        <div className="relative flex items-center justify-between p-5 font-mono text-[10px] uppercase tracking-[0.2em]">
+          <span className="inline-flex items-center gap-2 rounded-full bg-black/25 px-2.5 py-1">
+            <span className={cn("h-1.5 w-1.5 rounded-full", isOngoing ? "bg-emerald-300" : "bg-[#F9B90B]")} />
+            {isOngoing ? "Ongoing" : event.registrationOpen ? "Registration open" : "Coming soon"}
+          </span>
+          <span className="opacity-70">IESF</span>
+        </div>
+        <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+          <motion.span className="font-display text-[5.5rem] font-extrabold leading-none tracking-[-0.06em] text-white/15 transition-transform duration-700 group-hover:-translate-y-2 group-hover:text-white/25"
+            style={{ transform: "translateZ(40px)" }}>
+            {akronim}
+          </motion.span>
+        </div>
+        {/* Sobekan tiket */}
+        <div className="relative mx-5 border-t-2 border-dashed border-white/40" />
+        <span className="absolute left-[-11px] bottom-[148px] h-5 w-5 rounded-full border border-foreground/80 bg-background" />
+        <span className="absolute right-[-11px] bottom-[148px] h-5 w-5 rounded-full border border-foreground/80 bg-background" />
+        <div className="relative space-y-2 p-5">
+          <h3 className="line-clamp-2 text-xl font-bold leading-tight">{event.title}</h3>
+          <p className="flex items-center gap-1.5 text-xs text-white/75"><MapPin className="h-3 w-3 shrink-0" />{event.location}</p>
+          <p className="flex items-center gap-1.5 text-xs text-white/75"><Calendar className="h-3 w-3 shrink-0" />{event.dateRange}</p>
+          <span className="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F9B90B]">
+            View details <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+          </span>
+        </div>
+      </button>
+    </KartuMiring>
+  );
+};
+
+const EventMendatang = ({ events }: { events: EventMeta[] }) => {
+  const navigate = useNavigate();
+  const kurang = useReducedMotion();
+  const luar = useRef<HTMLElement>(null);
+  const jalur = useRef<HTMLDivElement>(null);
+  const [jarak, setJarak] = useState(0);
+  const [lebar, setLebar] = useState(false);
+  const mendatar = lebar && events.length >= 3 && !kurang;
+
+  useLayoutEffect(() => {
+    const ukur = () => {
+      setLebar(window.innerWidth >= 1024);
+      if (jalur.current) setJarak(Math.max(0, jalur.current.scrollWidth - window.innerWidth + 64));
+    };
+    ukur();
+    window.addEventListener("resize", ukur);
+    return () => window.removeEventListener("resize", ukur);
+  }, [events.length]);
+
+  const { scrollYProgress } = useScroll({ target: luar, offset: ["start start", "end end"] });
+  const x = useSpring(useTransform(scrollYProgress, [0, 1], [0, -jarak]), { stiffness: 120, damping: 28 });
+
+  const kepala = (
+    <div className="container flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <LabelBagian no="03">What&rsquo;s coming</LabelBagian>
+        <TeksMuncul teks="Upcoming fairs" className="mt-5 text-5xl font-bold leading-none md:text-7xl" />
+      </div>
+      <button onClick={() => navigate("/events")} className="btn-line self-start sm:self-auto">All events <ArrowRight className="h-4 w-4" /></button>
+    </div>
+  );
+
+  if (events.length === 0) {
+    return (
+      <section className="py-24">{kepala}<p className="container mt-10 text-muted-foreground">New fairs will be announced soon.</p></section>
+    );
+  }
+
+  if (!mendatar) {
+    return (
+      <section className="py-24 md:py-32">
+        {kepala}
+        <div className="container mt-12 flex snap-x gap-6 overflow-x-auto pb-6 [scrollbar-width:thin] lg:overflow-visible">
+          {events.map((e, i) => (
+            <SectionReveal key={e.slug} delay={i * 0.08} className="snap-start"><TiketEvent event={e} /></SectionReveal>
+          ))}
+          <SectionReveal delay={events.length * 0.08} className="hidden flex-1 lg:block">
+            <div className="crop-marks flex h-[500px] flex-col justify-between rounded-[26px] border border-dashed border-foreground/40 p-8">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Slot {String(events.length + 1).padStart(2, "0")} — reserved</p>
+              <div>
+                <p className="font-display text-4xl font-bold leading-[0.95]">More fairs are being engineered.</p>
+                <p className="mt-4 max-w-sm text-muted-foreground">New editions are announced here first. Past editions, galleries and curation results live in the archive.</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <button onClick={() => navigate("/events")} className="btn-line">All events <ArrowRight className="h-4 w-4" /></button>
+                <button onClick={() => navigate("/past-events")} className="inline-flex items-center gap-2 px-2 text-sm font-semibold underline-offset-4 hover:underline">Past events</button>
+              </div>
+            </div>
+          </SectionReveal>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section ref={luar} style={{ height: `calc(100vh + ${jarak}px)` }} className="relative">
+      <div className="sticky top-0 flex h-screen flex-col justify-center gap-12 overflow-hidden">
+        {kepala}
+        <motion.div ref={jalur} style={{ x }} className="flex w-max gap-8 pl-[max(2rem,calc((100vw-1400px)/2+2rem))] pr-16">
+          {events.map((e) => <TiketEvent key={e.slug} event={e} />)}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// ── MITRA ────────────────────────────────────────────────────────
+const Mitra = ({ lang }: { lang: "en" | "id" }) => {
+  const [selected, setSelected] = useState<typeof ORGANIZER_LOGOS[0] | null>(null);
+  const isi = [...ORGANIZER_LOGOS, ...ORGANIZER_LOGOS];
+  return (
+    <section className="py-20">
+      <div className="container mb-10 flex items-end justify-between gap-6">
+        <div>
+          <LabelBagian no="04">{lang === "id" ? "Mitra & penyelenggara" : "Organised with"}</LabelBagian>
+          <TeksMuncul teks={lang === "id" ? "Mitra kami" : "Our partners"} className="mt-5 text-4xl font-bold md:text-5xl" />
+        </div>
+      </div>
+      <div className="mask-fade-x border-y border-foreground/15 py-6">
+        <PitaBerjalan laju={1.4}>
+          {isi.map((logo, i) => (
+            <button key={i} type="button" onClick={() => setSelected(logo)}
+              className="group mx-4 flex h-24 w-56 items-center justify-center rounded-2xl border border-foreground/10 bg-surface px-6 transition-all hover:-translate-y-1 hover:border-foreground/40">
+              <img src={logo.url} alt={logo.name} className="max-h-14 max-w-[150px] object-contain grayscale transition-all duration-500 group-hover:grayscale-0" />
+            </button>
+          ))}
+        </PitaBerjalan>
+      </div>
+
       <AnimatePresence>
         {selected && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-6"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelected(null)}
-          >
-            <div className="absolute inset-0 bg-background/80 backdrop-blur-md" />
-            <motion.div
-              initial={{ scale: 0.7, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.8, opacity: 0, y: 10 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              onClick={e => e.stopPropagation()}
-              className="relative z-10 flex flex-col items-center gap-6 rounded-2xl border border-border/40 bg-background p-10 md:p-14 shadow-2xl"
-              style={{ maxWidth: 420, width: "100%" }}
-            >
-              <button
-                onClick={() => setSelected(null)}
-                className="absolute top-4 right-4 rounded-lg p-1.5 hover:bg-foreground/8 transition-colors text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-              <img
-                src={selected.url}
-                alt={selected.name}
-                className="object-contain"
-                style={{ maxHeight: 120, maxWidth: 260 }}
-              />
-              <div className="h-px w-12 bg-foreground/20" />
-              <p
-                className="text-lg font-semibold tracking-widest uppercase text-foreground text-center"
-                style={{ fontFamily: "'Cinzel', serif" }}
-              >
-                {selected.name}
-              </p>
+          <motion.div className="fixed inset-0 z-[80] flex items-center justify-center p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelected(null)}>
+            <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" />
+            <motion.div initial={{ scale: 0.8, rotateX: 25, opacity: 0 }} animate={{ scale: 1, rotateX: 0, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} style={{ transformPerspective: 900 }}
+              onClick={(e) => e.stopPropagation()}
+              className="crop-marks relative z-10 flex w-full max-w-md flex-col items-center gap-6 rounded-3xl border border-foreground bg-surface p-10">
+              <button onClick={() => setSelected(null)} aria-label="Close" className="absolute right-4 top-4 rounded-full p-1.5 hover:bg-panel"><X className="h-4 w-4" /></button>
+              <img src={selected.url} alt={selected.name} className="max-h-28 max-w-[240px] object-contain" />
+              <p className="text-center font-display text-xl font-semibold">{selected.name}</p>
             </motion.div>
           </motion.div>
         )}
@@ -276,67 +362,114 @@ const OrganizerCarousel = ({ lang }: { lang: "en" | "id" }) => {
   );
 };
 
-// ── POPUP NOTIFICATION — dinamis dari EVENTS_REGISTRY ─────────────
+// ── BERITA: baris editorial, gambar mengikuti kursor ─────────────
+const Berita = () => {
+  const navigate = useNavigate();
+  const items = newsItems.slice(0, 4);
+  const [aktif, setAktif] = useState<number | null>(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 260, damping: 24 });
+  const sy = useSpring(my, { stiffness: 260, damping: 24 });
+  const ref = useRef<HTMLDivElement>(null);
+  if (items.length === 0) return null;
+
+  return (
+    <section className="container py-24 md:py-32">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <LabelBagian no="05">Latest updates</LabelBagian>
+          <TeksMuncul teks="News & announcements" className="mt-5 text-4xl font-bold md:text-6xl" />
+        </div>
+        <button onClick={() => navigate("/news")} className="btn-line self-start sm:self-auto">All news <ArrowRight className="h-4 w-4" /></button>
+      </div>
+
+      <div ref={ref} className="relative mt-12 border-t border-foreground/80"
+        onPointerMove={(e) => { const r = ref.current!.getBoundingClientRect(); mx.set(e.clientX - r.left); my.set(e.clientY - r.top); }}
+        onPointerLeave={() => setAktif(null)}>
+        {items.map((item, i) => (
+          <SectionReveal key={item.slug} delay={i * 0.06}>
+            <button type="button" onPointerEnter={() => setAktif(i)} onClick={() => navigate(`/news/${item.slug}`)}
+              className="group grid w-full grid-cols-[1fr_auto] items-center gap-4 border-b border-foreground/20 py-6 text-left md:grid-cols-[140px_1fr_160px_auto] md:gap-8 md:py-8">
+              <span className="hidden font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground md:block">{item.date}</span>
+              <span className="font-display text-xl font-semibold leading-tight transition-transform duration-500 group-hover:translate-x-3 md:text-3xl">{item.title}</span>
+              <span className="hidden font-mono text-[11px] uppercase tracking-[0.18em] text-primary md:block">{item.category}</span>
+              <span className="grid h-10 w-10 place-items-center rounded-full border border-foreground/30 transition-all duration-300 group-hover:rotate-[-45deg] group-hover:bg-accent group-hover:text-accent-foreground">
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </button>
+          </SectionReveal>
+        ))}
+
+        <motion.div aria-hidden style={{ x: sx, y: sy }}
+          className="pointer-events-none absolute left-0 top-0 z-20 hidden md:block">
+          <AnimatePresence>
+            {aktif !== null && items[aktif]?.coverImage && (
+              <motion.img key={aktif} src={items[aktif].coverImage} alt=""
+                initial={{ opacity: 0, scale: 0.6, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: -3 }} exit={{ opacity: 0, scale: 0.7 }}
+                transition={{ duration: 0.3 }}
+                className="-translate-x-1/2 -translate-y-1/2 h-44 w-64 rounded-xl border border-foreground object-cover shadow-[6px_6px_0_0_hsl(var(--foreground))]" />
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// ── AJAKAN PENUTUP ───────────────────────────────────────────────
+const Ajakan = () => {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const putar = useTransform(scrollYProgress, [0, 1], [-60, 120]);
+  const skala = useTransform(scrollYProgress, [0, 0.5], [0.6, 1]);
+  return (
+    <section ref={ref} className="container py-10">
+      <div className="relative overflow-hidden rounded-[36px] border border-foreground bg-primary px-6 py-20 text-primary-foreground md:px-16 md:py-28">
+        <motion.svg style={{ rotate: putar, scale: skala }} viewBox="0 0 40 40" aria-hidden
+          className="absolute -right-16 -top-16 h-72 w-72 text-accent md:h-[26rem] md:w-[26rem]">
+          <path d="M20 0 Q21.5 18.5 40 20 Q21.5 21.5 20 40 Q18.5 21.5 0 20 Q18.5 18.5 20 0Z" fill="currentColor" />
+        </motion.svg>
+        <div className="relative max-w-3xl">
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] opacity-70">06 — Your move</p>
+          <TeksMuncul teks="Your prototype deserves an audience." sorot={["audience."]} className="mt-6 text-4xl font-bold leading-[0.95] md:text-7xl" />
+          <SectionReveal delay={0.2} className="mt-10 flex flex-wrap gap-4">
+            <Link to="/register" className="btn-star">Register now <ArrowUpRight className="h-4 w-4" /></Link>
+            <Link to="/faq" className="inline-flex items-center gap-2 rounded-full border border-current px-6 py-3 text-sm font-semibold transition-colors hover:bg-primary-foreground hover:text-primary">
+              Read the FAQ
+            </Link>
+          </SectionReveal>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ── POPUP NOTIFIKASI EVENT ───────────────────────────────────────
 const EventPopup = ({ event, onClose }: { event: EventMeta; onClose: () => void }) => {
   const navigate = useNavigate();
   const isOngoing = event.status === "ongoing";
-
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 8, scale: 0.98 }}
-      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed bottom-6 right-4 sm:right-6 z-50 w-64 sm:w-72"
+      initial={{ opacity: 0, y: 30, rotate: 4 }} animate={{ opacity: 1, y: 0, rotate: 0 }} exit={{ opacity: 0, y: 16 }}
+      transition={{ type: "spring", stiffness: 260, damping: 22 }}
+      className="fixed bottom-24 right-4 z-50 w-72 sm:right-6"
     >
-      <div className="rounded-2xl bg-panel border border-border shadow-panel overflow-hidden">
-        {/* Top accent line */}
-        <div className={`h-[2px] bg-gradient-to-r ${isOngoing ? "from-green-400/80 via-green-400/40" : "from-amber-400/80 via-amber-400/40"} to-transparent`} />
-
-        <div
-          className="p-4 cursor-pointer group"
-          onClick={() => { navigate(`/events/${event.slug}`); onClose(); }}
-        >
-          {/* Header row */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isOngoing ? "bg-green-400" : "bg-amber-400"}`} />
-                <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${isOngoing ? "bg-green-400" : "bg-amber-400"}`} />
-              </span>
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">
-                {isOngoing ? "Now Ongoing" : "New Event"}
-              </span>
-            </div>
-            <button
-              onClick={(e) => { e.stopPropagation(); onClose(); }}
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          {/* Event info */}
-          <div className="space-y-1">
-            <p className="text-[10px] text-muted-foreground/70 uppercase tracking-widest">
-              Competition · {event.subtitle}
-            </p>
-            <p className="text-lg font-bold text-foreground leading-tight">{event.title}</p>
-            <p className="text-xs text-muted-foreground">{event.location}</p>
-          </div>
-
-          {/* CTA */}
-          <div className="mt-3 pt-3 border-t border-border/50 flex items-center justify-between">
-            <span className={`text-[11px] font-medium ${isOngoing ? "text-green-400" : "text-amber-400"}`}>
-              {isOngoing
-                ? "Happening now"
-                : event.registrationOpen
-                  ? "Registration open"
-                  : "Coming soon"}
+      <div className="rounded-2xl border border-foreground bg-surface shadow-[5px_5px_0_0_hsl(var(--foreground))]">
+        <div className="cursor-pointer p-4" onClick={() => { navigate(`/events/${event.slug}`); onClose(); }}>
+          <div className="mb-3 flex items-center justify-between">
+            <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
+              <span className={cn("h-2 w-2 animate-blink rounded-full", isOngoing ? "bg-emerald-500" : "bg-accent")} />
+              {isOngoing ? "Now ongoing" : "New fair"}
             </span>
-            <span className="flex items-center gap-1 text-[11px] text-muted-foreground group-hover:text-foreground group-hover:gap-1.5 transition-all">
-              View <ArrowRight className="h-3 w-3" />
-            </span>
+            <button onClick={(e) => { e.stopPropagation(); onClose(); }} aria-label="Close" className="text-muted-foreground hover:text-foreground"><X className="h-3.5 w-3.5" /></button>
+          </div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{event.subtitle}</p>
+          <p className="mt-1 font-display text-lg font-bold leading-tight">{event.title}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{event.location}</p>
+          <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs">
+            <span className="font-semibold text-primary">{isOngoing ? "Happening now" : event.registrationOpen ? "Registration open" : "Coming soon"}</span>
+            <span className="inline-flex items-center gap-1">View <ArrowRight className="h-3 w-3" /></span>
           </div>
         </div>
       </div>
@@ -344,620 +477,37 @@ const EventPopup = ({ event, onClose }: { event: EventMeta; onClose: () => void 
   );
 };
 
-
-// ── MAIN ──────────────────────────────────────────────────────────
+// ── HALAMAN ──────────────────────────────────────────────────────
 const Index = () => {
-  const navigate = useNavigate();
   const [showPopup, setShowPopup] = useState(false);
   const { lang } = useLang();
-  const meta = pageMeta.about;
   const popupSound = useRef<HTMLAudioElement | null>(null);
 
-  // Ambil semua event yang visible (tidak shutdown), sorted: ongoing → upcoming → past
   const allVisible = getVisibleEvents();
-
-  // Hanya tampilkan ongoing + upcoming di section ini (past tidak muncul di index)
-  const upcomingEvents = allVisible.filter(
-    e => e.status === "ongoing" || e.status === "upcoming"
-  );
-
-  // Popup: prioritaskan ongoing, fallback ke upcoming pertama
-  const popupEvent =
-    allVisible.find(e => e.status === "ongoing") ??
-    allVisible.find(e => e.status === "upcoming");
+  const upcomingEvents = allVisible.filter((e) => e.status === "ongoing" || e.status === "upcoming");
+  const popupEvent = allVisible.find((e) => e.status === "ongoing") ?? allVisible.find((e) => e.status === "upcoming");
 
   useEffect(() => {
-    // Popup hanya muncul kalau ada event yang layak (tidak shutdown)
     if (!popupEvent) return;
-
     popupSound.current = new Audio("https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3");
     popupSound.current.volume = 0.4;
-
-    const show = setTimeout(() => {
-      setShowPopup(true);
-      popupSound.current?.play().catch(() => {});
-    }, 2000);
-
-    const hide = setTimeout(() => setShowPopup(false), 7000);
-
-    return () => {
-      clearTimeout(show);
-      clearTimeout(hide);
-    };
+    const show = setTimeout(() => { setShowPopup(true); popupSound.current?.play().catch(() => {}); }, 2500);
+    const hide = setTimeout(() => setShowPopup(false), 9000);
+    return () => { clearTimeout(show); clearTimeout(hide); };
   }, [popupEvent]);
 
   return (
     <SiteShell>
-
-      {/* ── SECTION 1: BIG LOGO HERO ────────────────────────────── */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden">
-      {/* ── Animated orbit rings ── */}
-{/* ── STEM Floating Elements — lebih visible & dynamic ── */}
-<div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
-
-  {/* Atom — kiri atas, berputar + melayang */}
-  <motion.div
-    className="absolute top-[16%] left-[7%] md:left-[11%] text-primary/50"
-    animate={{ y: [0, -20, 0], rotate: [0, 360] }}
-    transition={{ y: { duration: 4, repeat: Infinity, ease: "easeInOut" }, rotate: { duration: 12, repeat: Infinity, ease: "linear" } }}
-  >
-    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
-      <circle cx="12" cy="12" r="2.5" fill="currentColor" fillOpacity="0.4"/>
-      <ellipse cx="12" cy="12" rx="10" ry="4"/>
-      <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/>
-      <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>
-    </svg>
-  </motion.div>
-
-  {/* DNA — kanan atas */}
-  <motion.div
-    className="absolute top-[13%] right-[8%] md:right-[12%] text-amber-400/55"
-    animate={{ y: [0, 22, 0], x: [0, -6, 0] }}
-    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-  >
-    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-      <path d="M5 3c0 0 4 3 4 9s-4 9-4 9"/>
-      <path d="M19 3c0 0-4 3-4 9s4 9 4 9"/>
-      <path d="M5 9h14M5 15h14"/>
-      <circle cx="5" cy="9" r="1" fill="currentColor"/>
-      <circle cx="19" cy="9" r="1" fill="currentColor"/>
-      <circle cx="5" cy="15" r="1" fill="currentColor"/>
-      <circle cx="19" cy="15" r="1" fill="currentColor"/>
-    </svg>
-  </motion.div>
-
-  {/* Gear besar — kiri tengah, rotasi terus */}
-  <motion.div
-    className="absolute top-[42%] left-[3%] md:left-[6%] text-primary/35"
-    animate={{ rotate: 360 }}
-    transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-  >
-    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.9">
-      <circle cx="12" cy="12" r="3" fill="currentColor" fillOpacity="0.15"/>
-      <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
-    </svg>
-  </motion.div>
-
-  {/* Flask — kanan tengah, goyang */}
-  <motion.div
-    className="absolute top-[48%] right-[4%] md:right-[8%] text-cyan-500/50"
-    animate={{ y: [0, -16, 0], rotate: [-8, 8, -8] }}
-    transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-  >
-    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3">
-      <path d="M9 3h6M9 3v7l-5 9a1 1 0 00.9 1.5h14.2a1 1 0 00.9-1.5L15 10V3"/>
-      <line x1="6.5" y1="14" x2="17.5" y2="14"/>
-      <circle cx="10" cy="17" r="0.8" fill="currentColor" fillOpacity="0.5"/>
-      <circle cx="13" cy="18.5" r="0.6" fill="currentColor" fillOpacity="0.5"/>
-    </svg>
-  </motion.div>
-
-  {/* Sigma — kiri bawah, pulse */}
-  <motion.div
-    className="absolute bottom-[26%] left-[8%] md:left-[13%] text-primary/55 font-thin"
-    animate={{ y: [0, -14, 0], scale: [1, 1.2, 1], opacity: [0.55, 0.9, 0.55] }}
-    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-    style={{ fontFamily: "serif", fontSize: 38, lineHeight: 1 }}
-  >
-    Σ
-  </motion.div>
-
-  {/* Pi — kanan bawah, bounce */}
-  <motion.div
-    className="absolute bottom-[28%] right-[9%] md:right-[14%] text-amber-400/60 font-thin"
-    animate={{ y: [0, -18, 0], scale: [1, 1.15, 1], opacity: [0.6, 1, 0.6] }}
-    transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-    style={{ fontFamily: "serif", fontSize: 36, lineHeight: 1 }}
-  >
-    π
-  </motion.div>
-
-  {/* Binary — kiri bawah, flicker */}
-  <motion.div
-    className="absolute bottom-[18%] left-[5%] md:left-[9%] text-primary/40 font-mono text-sm leading-relaxed"
-    animate={{ opacity: [0.4, 0.85, 0.4] }}
-    transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
-  >
-    1 0 1<br/>0 1 0<br/>1 1 0
-  </motion.div>
-
-  {/* Molekul — kiri atas mid, pulse + melayang */}
-  <motion.div
-    className="absolute top-[33%] left-[3%] md:left-[6%]"
-    animate={{ y: [0, -12, 0], scale: [1, 1.18, 1] }}
-    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-  >
-    <svg width="52" height="52" viewBox="0 0 60 60" fill="none">
-      <circle cx="30" cy="10" r="7" fill="#3B82F6" fillOpacity="0.45"/>
-      <circle cx="10" cy="46" r="7" fill="#F59E0B" fillOpacity="0.45"/>
-      <circle cx="50" cy="46" r="7" fill="#06B6D4" fillOpacity="0.45"/>
-      <line x1="30" y1="10" x2="10" y2="46" stroke="#94A3B8" strokeOpacity="0.45" strokeWidth="2.5"/>
-      <line x1="30" y1="10" x2="50" y2="46" stroke="#94A3B8" strokeOpacity="0.45" strokeWidth="2.5"/>
-      <line x1="10" y1="46" x2="50" y2="46" stroke="#94A3B8" strokeOpacity="0.45" strokeWidth="2.5"/>
-    </svg>
-  </motion.div>
-
-  {/* Circuit chip — kanan atas mid, blink */}
-  <motion.div
-    className="absolute top-[35%] right-[3%] md:right-[6%] text-primary/45"
-    animate={{ opacity: [0.45, 0.9, 0.45], scale: [1, 1.1, 1] }}
-    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
-  >
-    <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1">
-      <rect x="2" y="7" width="4" height="10" rx="1" fill="currentColor" fillOpacity="0.15"/>
-      <rect x="18" y="7" width="4" height="10" rx="1" fill="currentColor" fillOpacity="0.15"/>
-      <line x1="6" y1="10" x2="9" y2="10"/>
-      <line x1="6" y1="12" x2="9" y2="12"/>
-      <line x1="6" y1="14" x2="9" y2="14"/>
-      <line x1="15" y1="10" x2="18" y2="10"/>
-      <line x1="15" y1="12" x2="18" y2="12"/>
-      <line x1="15" y1="14" x2="18" y2="14"/>
-      <rect x="9" y="8" width="6" height="8" rx="1" fill="currentColor" fillOpacity="0.1"/>
-      <circle cx="12" cy="12" r="1.5" fill="currentColor" fillOpacity="0.4"/>
-    </svg>
-  </motion.div>
-
-  {/* E=mc² — kanan bawah, melayang */}
-  <motion.div
-    className="absolute bottom-[20%] right-[6%] md:right-[11%] text-primary/50 font-mono font-bold text-base"
-    animate={{ y: [0, -14, 0], opacity: [0.5, 0.9, 0.5] }}
-    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 3 }}
-  >
-    E=mc²
-  </motion.div>
-
-  {/* Rocket kecil — atas tengah kiri, terbang naik */}
-  <motion.div
-    className="absolute top-[60%] left-[13%] md:left-[18%] text-amber-400/50"
-    animate={{ y: [0, -25, 0], x: [0, 6, 0], rotate: [-15, -10, -15] }}
-    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
-  >
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-      <path d="M12 2C12 2 7 6 7 13h10c0-7-5-11-5-11z" fill="currentColor" fillOpacity="0.2"/>
-      <path d="M7 13l-2 4h14l-2-4"/>
-      <line x1="12" y1="13" x2="12" y2="19"/>
-    </svg>
-  </motion.div>
-
-</div>
-        {/* ── Decorative background layers ── */}
-        <div className="absolute inset-0 pointer-events-none">
-          {/* Horizontal scan line */}
-          <div className="absolute top-1/2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-          {/* Vertical accent line kiri */}
-          <div className="absolute top-0 bottom-0 left-[15%] w-px bg-gradient-to-b from-transparent via-primary/10 to-transparent" />
-          {/* Vertical accent line kanan */}
-          <div className="absolute top-0 bottom-0 right-[15%] w-px bg-gradient-to-b from-transparent via-primary/10 to-transparent" />
-
-          {/* Corner brackets — top left */}
-          <div className="absolute top-12 left-8 md:top-20 md:left-16 w-10 h-10 border-t border-l border-primary/25" />
-          {/* Corner brackets — top right */}
-          <div className="absolute top-12 right-8 md:top-20 md:right-16 w-10 h-10 border-t border-r border-primary/25" />
-          {/* Corner brackets — bottom left */}
-          <div className="absolute bottom-12 left-8 md:bottom-20 md:left-16 w-10 h-10 border-b border-l border-primary/25" />
-          {/* Corner brackets — bottom right */}
-          <div className="absolute bottom-12 right-8 md:bottom-20 md:right-16 w-10 h-10 border-b border-r border-primary/25" />
-
-          {/* Floating dot grid — kiri */}
-          <div className="absolute left-6 top-1/2 -translate-y-1/2 grid grid-cols-3 gap-3 opacity-20">
-            {Array.from({ length: 9 }).map((_, i) => (
-              <div key={i} className="w-1 h-1 rounded-full bg-primary" />
-            ))}
-          </div>
-          {/* Floating dot grid — kanan */}
-          <div className="absolute right-6 top-1/2 -translate-y-1/2 grid grid-cols-3 gap-3 opacity-20">
-            {Array.from({ length: 9 }).map((_, i) => (
-              <div key={i} className="w-1 h-1 rounded-full bg-primary" />
-            ))}
-          </div>
-
-          {/* Sparkle besar — kiri atas */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.9, duration: 0.6 }}
-            className="absolute top-[18%] left-[12%] md:left-[20%]"
-          >
-            <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
-              <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#F59E0B" opacity="0.75"/>
-            </svg>
-          </motion.div>
-
-          {/* Sparkle kecil — kanan atas */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 1.05, duration: 0.6 }}
-            className="absolute top-[22%] right-[14%] md:right-[22%]"
-          >
-            <svg width="16" height="16" viewBox="0 0 40 40" fill="none">
-              <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#F59E0B" opacity="0.55"/>
-            </svg>
-          </motion.div>
-
-          {/* Sparkle sedang — kanan bawah */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 1.15, duration: 0.6 }}
-            className="absolute bottom-[22%] right-[10%] md:right-[18%]"
-          >
-            <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
-              <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#F59E0B" opacity="0.6"/>
-            </svg>
-          </motion.div>
-
-          {/* Sparkle kecil — kiri bawah */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 1.25, duration: 0.6 }}
-            className="absolute bottom-[28%] left-[13%] md:left-[21%]"
-          >
-            <svg width="12" height="12" viewBox="0 0 40 40" fill="none">
-              <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#F59E0B" opacity="0.45"/>
-            </svg>
-          </motion.div>
-
-          {/* Sparkle tiny — tengah kiri, twinkle */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.7, 0.3, 0.7] }}
-            transition={{ delay: 1.4, duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-[55%] left-[8%] md:left-[14%]"
-          >
-            <svg width="10" height="10" viewBox="0 0 40 40" fill="none">
-              <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#FBBF24" opacity="0.8"/>
-            </svg>
-          </motion.div>
-
-          {/* Sparkle tiny — tengah kanan, twinkle */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.6, 0.2, 0.6] }}
-            transition={{ delay: 1.8, duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-[42%] right-[7%] md:right-[13%]"
-          >
-            <svg width="8" height="8" viewBox="0 0 40 40" fill="none">
-              <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#FBBF24" opacity="0.9"/>
-            </svg>
-          </motion.div>
-        </div>
-
-        {/* ── Content ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, ease: "easeOut" }}
-          className="relative flex flex-col items-center gap-6"
-        >
-          {/* Eyebrow badge */}
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="flex items-center gap-2.5 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 backdrop-blur-sm"
-          >
-            <svg width="10" height="10" viewBox="0 0 40 40" fill="none" className="shrink-0">
-              <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#F59E0B"/>
-            </svg>
-            <span className="text-[11px] uppercase tracking-[0.35em] text-primary font-semibold">
-              International Engineering Science Fair
-            </span>
-          </motion.div>
-
-          {/* Logo — dengan ring dekoratif */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.15, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="relative flex items-center justify-center"
-          >
-            {/* Ring dekoratif luar */}
-            <div className="absolute w-[340px] h-[340px] md:w-[440px] md:h-[440px] rounded-full border border-primary/8" />
-            <div className="absolute w-[280px] h-[280px] md:w-[360px] md:h-[360px] rounded-full border border-primary/12" />
-
-            {/* Sparkle di pojok ring — kanan atas */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.7, duration: 0.5, ease: "backOut" }}
-              className="absolute -top-2 right-4 md:right-8"
-            >
-              <svg width="22" height="22" viewBox="0 0 40 40" fill="none">
-                <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#F59E0B"/>
-              </svg>
-            </motion.div>
-
-            {/* Sparkle kecil — kiri bawah ring */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 0.6, scale: 1 }}
-              transition={{ delay: 0.85, duration: 0.5, ease: "backOut" }}
-              className="absolute bottom-2 -left-2 md:left-4"
-            >
-              <svg width="12" height="12" viewBox="0 0 40 40" fill="none">
-                <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#FBBF24"/>
-              </svg>
-            </motion.div>
-
-            {/* Logo */}
-            <img
-              src="/logo.png"
-              alt="IESF"
-              className="relative h-44 md:h-60 lg:h-72 w-auto object-contain"
-              style={{
-                filter: "brightness(1.12) contrast(1.05) drop-shadow(0 2px 24px hsl(187 100% 42% / 0.18))",
-              }}
-            />
-          </motion.div>
-
-          {/* BY ICGI divider */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className="flex items-center gap-3"
-          >
-            <div className="w-10 h-px bg-gradient-to-r from-transparent to-amber-400/40" />
-            <svg width="7" height="7" viewBox="0 0 40 40" fill="none" className="opacity-60">
-              <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#F59E0B"/>
-            </svg>
-            <span className="text-xs font-semibold tracking-[0.3em] text-muted-foreground uppercase">BY ICGI</span>
-            <svg width="7" height="7" viewBox="0 0 40 40" fill="none" className="opacity-60">
-              <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#F59E0B"/>
-            </svg>
-            <div className="w-10 h-px bg-gradient-to-l from-transparent to-amber-400/40" />
-          </motion.div>
-
-          {/* Tagline */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.65 }}
-            className="text-sm md:text-base text-muted-foreground leading-7 max-w-sm mx-auto"
-          >
-            A global portal for academic innovation competitions. Discover events, register your team, and compete internationally.
-          </motion.p>
-
-          {/* CTA buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8 }}
-            className="flex items-center gap-3 pt-2"
-          >
-            <button
-              onClick={() => navigate("/events/")}
-              className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all hover:brightness-110"
-              style={{ background: "linear-gradient(135deg, #F59E0B, #FBBF24)", color: "#0d1526" }}
-            >
-              <svg width="13" height="13" viewBox="0 0 40 40" fill="none" className="shrink-0">
-                <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#0d1526"/>
-              </svg>
-              Register Now
-            </button>
-          </motion.div>
-        </motion.div>
-      </section>
-
-      {/* ── SECTION 2: ABOUT ────────────────────────────────────── */}
-      <section className="min-h-screen flex flex-col justify-center py-16 md:py-24 relative">
-        <div className="absolute inset-0 bg-surface/60 border-y border-border/40" />
-        <div className="absolute inset-0 opacity-40"
-          style={{ background: "radial-gradient(ellipse at 50% 0%, hsl(var(--primary) / 0.08) 0%, transparent 60%), radial-gradient(ellipse at 50% 100%, hsl(var(--accent) / 0.06) 0%, transparent 60%)" }}
-        />
-        <div className="container relative z-10">
-          <SectionReveal className="mb-10 text-center space-y-2">
-            <p className="text-xs uppercase tracking-[0.35em] text-primary font-semibold">
-              {meta.eyebrow[lang]}
-            </p>
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground">{meta.title[lang]}</h2>
-            <p className="text-muted-foreground text-sm md:text-base max-w-xl mx-auto leading-7">
-              {meta.description[lang]}
-            </p>
-          </SectionReveal>
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-
-            <SectionReveal delay={0} className="h-full">
-              <motion.article whileHover={{ y: -6 }} transition={{ duration: 0.25 }} className="tech-shell rounded-2xl p-6 h-full">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                  <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064" /></svg>
-                </div>
-                <h3 className="font-bold text-foreground mb-3">Global Foundation</h3>
-                <p className="text-sm leading-7 text-muted-foreground">
-                  The advancement of science, technology, and engineering has become a vital foundation for the future of global society.
-                </p>
-              </motion.article>
-            </SectionReveal>
-
-            <SectionReveal delay={0.08} className="h-full">
-              <motion.article whileHover={{ y: -6 }} transition={{ duration: 0.25 }} className="tech-shell rounded-2xl p-6 h-full">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                  <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
-                </div>
-                <h3 className="font-bold text-foreground mb-3">Innovation Platform</h3>
-                <p className="text-sm leading-7 text-muted-foreground">
-                  IESF is an international academic innovation platform emphasizing scientific exploration, engineering creativity, and interdisciplinary thinking.
-                </p>
-              </motion.article>
-            </SectionReveal>
-
-            <SectionReveal delay={0.16} className="h-full">
-              <motion.article whileHover={{ y: -6 }} transition={{ duration: 0.25 }} className="tech-shell rounded-2xl p-6 h-full">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                  <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                </div>
-                <h3 className="font-bold text-foreground mb-3">Premier Showcase</h3>
-                <p className="text-sm leading-7 text-muted-foreground">
-                  A premier venue where participants showcase projects, demonstrate analytical skills, and receive evaluations from distinguished academic experts.
-                </p>
-              </motion.article>
-            </SectionReveal>
-
-            <SectionReveal delay={0.24} className="h-full">
-              <motion.article whileHover={{ y: -6 }} transition={{ duration: 0.25 }} className="tech-shell rounded-2xl p-6 h-full">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                  <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
-                </div>
-                <h3 className="font-bold text-foreground mb-3">Innovation Ecosystem</h3>
-                <p className="text-sm leading-7 text-muted-foreground">
-                  Beyond competition, IESF supports a broader ecosystem integrating academic exhibitions, specialized workshops, and networking opportunities.
-                </p>
-              </motion.article>
-            </SectionReveal>
-
-            <SectionReveal delay={0.32} className="h-full sm:col-span-2 lg:col-span-2">
-              <motion.article whileHover={{ y: -6 }} transition={{ duration: 0.25 }} className="tech-shell rounded-2xl p-6 h-full">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                  <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" /></svg>
-                </div>
-                <h3 className="font-bold text-foreground mb-3">Youth Innovation Festival</h3>
-                <p className="text-sm leading-7 text-muted-foreground">
-                  IESF is positioned not merely as a contest, but as a youth innovation festival that celebrates the synergy of education, cultural exchange, and global progress — inspiring the next generation of scientists and engineers.
-                </p>
-              </motion.article>
-            </SectionReveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ══ ORGANIZED BY ══ */}
-      <OrganizerCarousel lang={lang} />
-
-      {/* ── SECTION 3: UPCOMING EVENTS ──────────────────────────── */}
-      <section className="container min-h-screen flex flex-col justify-center pt-32 md:pt-40 pb-20 md:pb-28">
-        <SectionReveal className="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <svg width="10" height="10" viewBox="0 0 40 40" fill="none">
-                <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#F59E0B"/>
-              </svg>
-              <p className="text-xs uppercase tracking-[0.35em] text-amber-400 font-semibold">What's Coming</p>
-            </div>
-            <motion.h2
-              className="text-3xl md:text-4xl font-bold text-foreground"
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-            >
-              Upcoming Events
-            </motion.h2>
-          </div>
-          <button
-            onClick={() => navigate("/events")}
-            className="self-start sm:self-auto flex items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all"
-          >
-            All events <ArrowRight className="h-4 w-4" />
-          </button>
-        </SectionReveal>
-
-        {upcomingEvents.length === 0 ? (
-          <SectionReveal className="py-20 text-center text-muted-foreground">
-            No events found.
-          </SectionReveal>
-        ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {upcomingEvents.map((event, i) => (
-              <EventCard key={event.slug} event={event} index={i} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* ── POPUP — hanya muncul jika ada event visible ───────────── */}
+      <Hero next={popupEvent} />
+      <PitaKata />
+      <Tentang />
+      <EventMendatang events={upcomingEvents} />
+      <Mitra lang={lang} />
+      <Berita />
+      <Ajakan />
       <AnimatePresence>
-        {showPopup && popupEvent && (
-          <EventPopup event={popupEvent} onClose={() => setShowPopup(false)} />
-        )}
+        {showPopup && popupEvent && <EventPopup event={popupEvent} onClose={() => setShowPopup(false)} />}
       </AnimatePresence>
-
-
-    {/* ── SECTION 4: LATEST NEWS ──────────────────────────────── */}
-      <section className="container pb-20 md:pb-28">
-        <SectionReveal className="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <svg width="10" height="10" viewBox="0 0 40 40" fill="none">
-                <path d="M20 0 L22.5 17.5 L40 20 L22.5 22.5 L20 40 L17.5 22.5 L0 20 L17.5 17.5 Z" fill="#F59E0B"/>
-              </svg>
-              <motion.p
-              className="text-xs uppercase tracking-[0.35em] text-amber-400 font-semibold"
-              animate={{ opacity: [0.6, 1, 0.6] }}
-              transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-            >
-              Latest Updates
-            </motion.p>
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground">News & Announcements</h2>
-          </div>
-          <button
-            onClick={() => navigate("/news")}
-            className="self-start sm:self-auto flex items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all"
-          >
-            All news <ArrowRight className="h-4 w-4" />
-          </button>
-        </SectionReveal>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {newsItems.slice(0, 3).map((item, i) => (
-            <SectionReveal key={item.slug} delay={i * 0.08} className="h-full">
-              <motion.article
-                whileHover={{ y: -6 }}
-                transition={{ duration: 0.25 }}
-                onClick={() => navigate(`/news/${item.slug}`)}
-                className="tech-shell rounded-2xl overflow-hidden cursor-pointer group h-full flex flex-col"
-              >
-                <div className="h-36 bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center overflow-hidden">
-                  {item.coverImage ? (
-                    <img src={item.coverImage} alt={item.title} className="w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-500" />
-                  ) : (
-                    <svg className="w-8 h-8 text-primary/30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-                    </svg>
-                  )}
-                </div>
-                <div className="p-5 flex flex-col flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary border border-primary/30 rounded-full px-2.5 py-0.5">
-                      {item.category}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground">{item.date}</span>
-                  </div>
-                  <h3 className="font-bold text-foreground text-sm leading-snug mb-2 group-hover:text-primary transition-colors flex-1">
-                    {item.title}
-                  </h3>
-                  <div className="flex items-center gap-1 text-xs text-primary font-semibold mt-2">
-                    Read more <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              </motion.article>
-            </SectionReveal>
-          ))}
-        </div>
-      </section>
-
     </SiteShell>
   );
 };

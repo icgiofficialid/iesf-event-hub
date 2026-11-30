@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { ArrowUp } from "lucide-react";
 
 import SiteFooter from "@/components/iesf/SiteFooter";
@@ -13,20 +13,36 @@ type SiteShellProps = {
 
 const SiteShell = ({ children, showFooter = true }: SiteShellProps) => {
   const [showTop, setShowTop] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const progres = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.3 });
 
   useEffect(() => {
-    const handleScroll = () => setShowTop(window.scrollY > 300);
+    const handleScroll = () => setShowTop(window.scrollY > 600);
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const keAtas = () => {
+    if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.4 });
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
-       <ScrollToTop />
-      <div className="absolute inset-0 tech-grid pointer-events-none opacity-30" aria-hidden="true" />
+    <div className="min-h-screen overflow-x-clip text-foreground">
+      <ScrollToTop />
+      {/* Garis kemajuan baca — kuning bintang, di tepi paling atas. */}
+      <motion.div aria-hidden style={{ scaleX: progres }}
+        className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-accent" />
       <SiteNavbar />
-      <main className="relative">{children}</main>
+      <motion.main
+        className="relative"
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {children}
+      </motion.main>
       {showFooter ? <SiteFooter /> : null}
 
       <motion.button
@@ -34,8 +50,8 @@ const SiteShell = ({ children, showFooter = true }: SiteShellProps) => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: showTop ? 1 : 0, y: showTop ? 0 : 20, pointerEvents: showTop ? "auto" : "none" }}
         transition={{ duration: 0.25 }}
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        className="fixed bottom-6 right-6 z-50 rounded-full border border-border bg-surface p-3 text-primary shadow-glow backdrop-blur-xl"
+        onClick={keAtas}
+        className="fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full border border-foreground bg-accent text-accent-foreground shadow-[3px_3px_0_0_hsl(var(--foreground))] transition-transform hover:-translate-y-0.5"
         aria-label="Scroll to top"
       >
         <ArrowUp className="h-5 w-5" />

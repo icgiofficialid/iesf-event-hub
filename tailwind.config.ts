@@ -74,8 +74,9 @@ export default {
         '2xl': "calc(var(--radius) + 16px)",
       },
       fontFamily: {
-        display: ["Orbitron", "sans-serif"],
-        body: ["Manrope", "sans-serif"],
+        display: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
+        body: ['"Instrument Sans"', "system-ui", "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
       },
       backgroundImage: {
         hero: "var(--gradient-hero)",
@@ -119,6 +120,12 @@ export default {
           "0%": { transform: "translateX(-120%)" },
           "100%": { transform: "translateX(120%)" },
         },
+        "spin-slow": { to: { transform: "rotate(360deg)" } },
+        "marquee-rev": {
+          from: { transform: "translateX(-50%)" },
+          to: { transform: "translateX(0)" },
+        },
+        blink: { "0%, 100%": { opacity: "1" }, "50%": { opacity: "0.15" } },
         glowShift: {
           "0%, 100%": { transform: "translate3d(0,0,0)", opacity: "0.55" },
           "50%": { transform: "translate3d(16px,-12px,0)", opacity: "0.85" },
@@ -132,6 +139,9 @@ export default {
         "pulse-soft": "pulseSoft 2.4s ease-in-out infinite",
         scan: "scan 7s linear infinite",
         glow: "glowShift 8s ease-in-out infinite",
+        "spin-slow": "spin-slow 18s linear infinite",
+        "marquee-rev": "marquee-rev 28s linear infinite",
+        blink: "blink 1.6s steps(2, jump-none) infinite",
       },
     },
   },
