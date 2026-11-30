@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 type SectionRevealProps = {
   children: ReactNode;
@@ -9,14 +9,19 @@ type SectionRevealProps = {
   x?: number;
 };
 
-const SectionReveal = ({ children, className, delay = 0, y = 28, x = 0 }: SectionRevealProps) => {
+/**
+ * Muncul saat masuk layar: naik, menajam dari kabur, dan sedikit
+ * membesar — dipakai di seluruh halaman.
+ */
+const SectionReveal = ({ children, className, delay = 0, y = 36, x = 0 }: SectionRevealProps) => {
+  const kurang = useReducedMotion();
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y, x }}
-      whileInView={{ opacity: 1, y: 0, x: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.65, delay, ease: "easeOut" }}
+      initial={kurang ? false : { opacity: 0, y, x, filter: "blur(8px)", scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, x: 0, filter: "blur(0px)", scale: 1 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
