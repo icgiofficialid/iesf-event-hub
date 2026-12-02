@@ -33,7 +33,7 @@ const SiteShell = ({ children, showFooter = true }: SiteShellProps) => {
       <ScrollToTop />
       {/* Garis kemajuan baca — kuning bintang, di tepi paling atas. */}
       <motion.div aria-hidden style={{ scaleX: progres }}
-        className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-accent" />
+        className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-gradient-to-r from-primary to-[#F9B90B]" />
       <SiteNavbar />
       <motion.main
         className="relative"
@@ -51,7 +51,7 @@ const SiteShell = ({ children, showFooter = true }: SiteShellProps) => {
         animate={{ opacity: showTop ? 1 : 0, y: showTop ? 0 : 20, pointerEvents: showTop ? "auto" : "none" }}
         transition={{ duration: 0.25 }}
         onClick={keAtas}
-        className="fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full border border-foreground bg-accent text-accent-foreground shadow-[3px_3px_0_0_hsl(var(--foreground))] transition-transform hover:-translate-y-0.5"
+        className="fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_hsl(var(--primary)/0.8)] transition-transform hover:-translate-y-0.5"
         aria-label="Scroll to top"
       >
         <ArrowUp className="h-5 w-5" />

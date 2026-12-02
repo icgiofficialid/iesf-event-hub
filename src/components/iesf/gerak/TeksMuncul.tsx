@@ -30,7 +30,7 @@ const TeksMuncul = ({ teks, as: Tag = "h2", className, sorot = [], tunda = 0, la
         {kata.map((k, i) => (
           <span key={i} className="inline-block overflow-hidden pb-[0.12em] align-bottom">
             <motion.span
-              className={cn("inline-block", sorot.includes(k.replace(/[.,!?]/g, "")) && "text-accent")}
+              className={cn("inline-block", sorot.includes(k.replace(/[.,!?]/g, "")) && "gradient-text")}
               variants={{ awal: { y: "105%", rotate: 4 }, tampil: { y: "0%", rotate: 0 } }}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             >

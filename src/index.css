@@ -1,135 +1,122 @@
 /* ================================================================
-   IESF — sistem tampilan "lembar kerja teknik"
-   Palet dari logo: tinta biru (#23288A), biru swoosh (#1F5FD0),
-   bintang kuning (#F9B90B), di atas kertas krem bergaris milimeter.
-   Huruf: Bricolage Grotesque (judul), Instrument Sans (isi),
-   JetBrains Mono (anotasi teknis: FIG., koordinat, label).
+   IESF — sistem tampilan "rapi & ramah"
+   Palet dari logo: biru IESF (#1F5FD0), tinta biru (#23288A),
+   bintang kuning (#F9B90B), di atas latar putih kebiruan yang tenang.
+   Satu keluarga huruf: Plus Jakarta Sans (judul & isi).
    ================================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..600&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  /* ── GELAP: tinta malam ─────────────────────────────────────────── */
+  /* ── GELAP ─────────────────────────────────────────────────────── */
   :root {
-    --background: 233 52% 8%;
-    --foreground: 40 33% 94%;
+    --background: 230 42% 8%;
+    --foreground: 220 30% 96%;
 
-    --surface: 233 45% 11%;
-    --surface-foreground: 40 33% 94%;
+    --surface: 230 36% 12%;
+    --surface-foreground: 220 30% 96%;
 
-    --panel: 233 40% 14%;
-    --panel-foreground: 40 33% 94%;
+    --panel: 230 32% 15%;
+    --panel-foreground: 220 30% 96%;
 
-    --card: 233 45% 11%;
-    --card-foreground: 40 33% 94%;
+    --card: 230 36% 12%;
+    --card-foreground: 220 30% 96%;
 
-    --popover: 233 40% 14%;
-    --popover-foreground: 40 33% 94%;
+    --popover: 230 32% 15%;
+    --popover-foreground: 220 30% 96%;
 
-    /* Primer = biru swoosh, sedikit dicerahkan untuk latar gelap */
-    --primary: 217 85% 62%;
-    --primary-foreground: 233 52% 8%;
+    --primary: 217 85% 64%;
+    --primary-foreground: 230 42% 8%;
 
-    --secondary: 233 32% 20%;
-    --secondary-foreground: 40 33% 94%;
+    --secondary: 230 28% 19%;
+    --secondary-foreground: 220 30% 96%;
 
-    --muted: 233 30% 18%;
-    --muted-foreground: 230 14% 66%;
+    --muted: 230 26% 18%;
+    --muted-foreground: 225 16% 68%;
 
-    /* Aksen = bintang kuning */
-    --accent: 43 95% 51%;
-    --accent-foreground: 233 60% 10%;
-
-    --ink: 237 60% 34%;
-    --paper: 42 33% 94%;
+    --accent: 43 95% 52%;
+    --accent-foreground: 232 50% 12%;
 
     --destructive: 0 78% 58%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 233 28% 24%;
-    --input: 233 30% 20%;
-    --ring: 217 85% 62%;
+    --border: 230 24% 22%;
+    --input: 230 26% 20%;
+    --ring: 217 85% 64%;
 
-    --radius: 0.75rem;
+    --radius: 0.9rem;
 
-    --grid-minor: 233 30% 30% / 0.18;
-    --grid-major: 233 30% 40% / 0.22;
-
-    /* Latar gradien — gelap: biru swoosh & tinta menyala, bintang redup. */
-    --lg-dasar-atas: 228 60% 16%;
-    --lg-1: 224 85% 45% / 0.45;
-    --lg-2: 245 70% 42% / 0.40;
-    --lg-3: 200 90% 45% / 0.28;
-    --lg-4: 43 95% 51% / 0.16;
-
-    --gradient-hero: linear-gradient(180deg, hsl(233 52% 8%) 0%, hsl(233 48% 11%) 100%);
+    --gradient-hero: linear-gradient(180deg, hsl(230 42% 8%) 0%, hsl(230 38% 11%) 100%);
     --gradient-mesh: none;
     --gradient-line: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.5), transparent);
-    --shadow-glow: 0 0 0 1px hsl(var(--primary) / 0.2), 0 18px 40px -18px hsl(var(--primary) / 0.35);
-    --shadow-panel: 0 1px 0 hsl(var(--border)), 0 24px 48px -32px hsl(233 60% 2% / 0.9);
+    --shadow-glow: 0 0 0 1px hsl(var(--primary) / 0.25), 0 18px 40px -20px hsl(var(--primary) / 0.45);
+    --shadow-panel: 0 1px 2px hsl(230 60% 2% / 0.5), 0 14px 36px -20px hsl(230 60% 2% / 0.8);
 
-    --sidebar-background: 233 52% 8%;
-    --sidebar-foreground: 40 33% 94%;
-    --sidebar-primary: 217 85% 62%;
-    --sidebar-primary-foreground: 233 52% 8%;
-    --sidebar-accent: 233 32% 20%;
-    --sidebar-accent-foreground: 40 33% 94%;
-    --sidebar-border: 233 28% 24%;
-    --sidebar-ring: 217 85% 62%;
+    /* Latar gradien — gumpalan biru samar. */
+    --lg-dasar-atas: 228 45% 13%;
+    --lg-1: 220 80% 45% / 0.22;
+    --lg-2: 236 60% 45% / 0.18;
+    --lg-3: 205 80% 45% / 0.12;
+    --lg-4: 43 95% 51% / 0.05;
+
+    --sidebar-background: 230 42% 8%;
+    --sidebar-foreground: 220 30% 96%;
+    --sidebar-primary: 217 85% 64%;
+    --sidebar-primary-foreground: 230 42% 8%;
+    --sidebar-accent: 230 28% 19%;
+    --sidebar-accent-foreground: 220 30% 96%;
+    --sidebar-border: 230 24% 22%;
+    --sidebar-ring: 217 85% 64%;
   }
 }
 
-/* ── TERANG (bawaan situs): kertas krem + tinta biru ──────────────── */
+/* ── TERANG (bawaan) ──────────────────────────────────────────────── */
 .light {
-  --background: 42 33% 94%;
-  --foreground: 236 55% 14%;
+  --background: 225 45% 98%;
+  --foreground: 232 42% 16%;
 
-  --surface: 42 40% 97%;
-  --surface-foreground: 236 55% 14%;
+  --surface: 0 0% 100%;
+  --surface-foreground: 232 42% 16%;
 
-  --panel: 40 26% 89%;
-  --panel-foreground: 236 55% 14%;
+  --panel: 225 40% 95%;
+  --panel-foreground: 232 42% 16%;
 
-  --card: 42 40% 97%;
-  --card-foreground: 236 55% 14%;
+  --card: 0 0% 100%;
+  --card-foreground: 232 42% 16%;
 
-  --popover: 42 40% 97%;
-  --popover-foreground: 236 55% 14%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 232 42% 16%;
 
-  --primary: 237 60% 34%;
-  --primary-foreground: 42 40% 97%;
+  --primary: 219 74% 46%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 40 22% 86%;
-  --secondary-foreground: 236 55% 14%;
+  --secondary: 225 35% 94%;
+  --secondary-foreground: 232 42% 16%;
 
-  --muted: 40 20% 87%;
-  --muted-foreground: 232 14% 38%;
+  --muted: 225 30% 94%;
+  --muted-foreground: 228 14% 42%;
 
-  --accent: 43 95% 49%;
-  --accent-foreground: 236 55% 12%;
+  --accent: 43 95% 50%;
+  --accent-foreground: 232 50% 12%;
 
   --destructive: 0 72% 50%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 38 16% 78%;
-  --input: 38 18% 84%;
-  --ring: 237 60% 34%;
+  --border: 225 25% 89%;
+  --input: 225 25% 91%;
+  --ring: 219 74% 46%;
 
-  --grid-minor: 220 40% 45% / 0.07;
-  --grid-major: 220 40% 45% / 0.13;
+  --shadow-panel: 0 1px 2px hsl(232 42% 16% / 0.05), 0 12px 32px -18px hsl(232 42% 16% / 0.18);
+  --shadow-glow: 0 0 0 1px hsl(var(--primary) / 0.18), 0 20px 40px -22px hsl(var(--primary) / 0.45);
 
-  /* Latar gradien — terang: krem dengan biru muda dan kuning bintang. */
-  --lg-dasar-atas: 40 60% 97%;
-  --lg-1: 218 90% 72% / 0.45;
-  --lg-2: 43 98% 62% / 0.42;
-  --lg-3: 235 70% 70% / 0.32;
-  --lg-4: 195 85% 70% / 0.30;
-
-  --shadow-panel: 0 1px 0 hsl(var(--border)), 0 22px 40px -30px hsl(236 55% 14% / 0.35);
-  --shadow-glow: 0 0 0 1px hsl(var(--primary) / 0.18), 0 18px 40px -20px hsl(var(--primary) / 0.35);
+  --lg-dasar-atas: 220 70% 97%;
+  --lg-1: 218 90% 75% / 0.22;
+  --lg-2: 232 80% 80% / 0.18;
+  --lg-3: 200 90% 78% / 0.16;
+  --lg-4: 43 98% 65% / 0.10;
 }
 
 @layer base {
@@ -142,7 +129,6 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Lenis mengatur gulir halus; tanpa Lenis kembali ke bawaan peramban. */
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
@@ -150,13 +136,11 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Instrument Sans', system-ui, sans-serif;
-    font-feature-settings: "ss01", "cv11";
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   }
 
   ::selection {
-    background: hsl(var(--accent));
-    color: hsl(var(--accent-foreground));
+    background: hsl(var(--primary) / 0.18);
   }
 
   section[id] {
@@ -164,10 +148,9 @@
   }
 
   h1, h2, h3, h4 {
-    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-    font-optical-sizing: auto;
-    letter-spacing: -0.035em;
-    @apply tracking-tight;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.025em;
+    @apply font-bold;
   }
 
   body > * {
@@ -176,97 +159,86 @@
   }
 
   :focus-visible {
-    outline: 2px solid hsl(var(--accent));
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 2px;
   }
 }
 
 @layer components {
-  /* Panel "lembar spesifikasi": padat, bergaris rambut, tanpa kaca buram. */
+  /* Kartu putih bersudut lembut dengan bayangan tipis. */
   .tech-shell {
-    @apply relative overflow-hidden;
+    @apply relative overflow-hidden rounded-2xl;
     background: hsl(var(--surface));
     border: 1px solid hsl(var(--border));
     box-shadow: var(--shadow-panel);
   }
 
   .tech-grid {
-    background-image:
-      linear-gradient(hsl(var(--grid-major)) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--grid-major)) 1px, transparent 1px);
-    background-size: 40px 40px;
+    background-image: radial-gradient(hsl(var(--foreground) / 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
 
   .glow-card {
-    @apply tech-shell rounded-2xl;
+    @apply tech-shell;
     transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
-
   .glow-card:hover {
-    border-color: hsl(var(--primary) / 0.5);
+    border-color: hsl(var(--primary) / 0.35);
     box-shadow: var(--shadow-glow);
-    transform: translateY(-3px);
+    transform: translateY(-4px);
   }
 
   .badge-pill {
-    @apply inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em];
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    background: hsl(var(--surface));
-    border-color: hsl(var(--border));
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+    background: hsl(var(--primary) / 0.1);
     color: hsl(var(--primary));
   }
 
+  /* Label kecil di atas judul seksi: pil lembut, huruf biasa. */
   .section-label {
-    @apply text-[11px] font-medium uppercase tracking-[0.22em];
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    @apply inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold;
+    background: hsl(var(--primary) / 0.1);
     color: hsl(var(--primary));
   }
 
   .gradient-text {
-    color: hsl(var(--primary));
+    background: linear-gradient(100deg, hsl(var(--primary)) 0%, hsl(205 90% 50%) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
-  /* Penanda sudut ala bingkai gambar teknik. */
-  .crop-marks {
-    position: relative;
-  }
-  .crop-marks::before,
-  .crop-marks::after {
-    content: "";
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    border-color: hsl(var(--foreground) / 0.45);
-    pointer-events: none;
-  }
-  .crop-marks::before { top: -1px; left: -1px; border-top: 1.5px solid; border-left: 1.5px solid; }
-  .crop-marks::after { bottom: -1px; right: -1px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+  /* Dipertahankan untuk halaman lama; tidak lagi menggambar penanda sudut. */
+  .crop-marks { position: relative; }
+  .hero-radar { @apply relative overflow-hidden; }
+  .border-glow { position: relative; }
 
-  .hero-radar {
-    @apply relative overflow-hidden;
-  }
-
-  .border-glow {
-    position: relative;
-  }
-
-  /* Tombol utama: kuning bintang, teks tinta, bayangan keras. */
   .btn-star {
-    @apply inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    box-shadow: 0 10px 24px -12px hsl(var(--primary) / 0.7);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+  .btn-star:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -14px hsl(var(--primary) / 0.8); }
+  .btn-star:active { transform: translateY(0); }
+
+  .btn-kuning {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold;
     background: hsl(var(--accent));
     color: hsl(var(--accent-foreground));
-    box-shadow: 0 0 0 1.5px hsl(var(--foreground)), 4px 4px 0 0 hsl(var(--foreground));
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 10px 24px -12px hsl(var(--accent) / 0.9);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
-  .btn-star:hover { transform: translate(-2px, -2px); box-shadow: 0 0 0 1.5px hsl(var(--foreground)), 6px 6px 0 0 hsl(var(--foreground)); }
-  .btn-star:active { transform: translate(2px, 2px); box-shadow: 0 0 0 1.5px hsl(var(--foreground)), 1px 1px 0 0 hsl(var(--foreground)); }
+  .btn-kuning:hover { transform: translateY(-2px); }
 
   .btn-line {
-    @apply inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm font-semibold;
-    border-color: hsl(var(--foreground) / 0.8);
-    transition: background 0.2s ease, color 0.2s ease;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border px-6 py-3 text-sm font-semibold;
+    border-color: hsl(var(--border));
+    background: hsl(var(--surface));
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.25s ease;
   }
-  .btn-line:hover { background: hsl(var(--foreground)); color: hsl(var(--background)); }
+  .btn-line:hover { border-color: hsl(var(--primary) / 0.5); color: hsl(var(--primary)); transform: translateY(-2px); }
 }
 
 @layer utilities {
@@ -277,21 +249,14 @@
     mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
   }
 
-  .font-display {
-    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-    letter-spacing: -0.035em;
+  .font-display, .font-body, .font-mono-alt {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   }
-  .font-body { font-family: 'Instrument Sans', system-ui, sans-serif; }
-  .font-mono-alt, .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .font-display { letter-spacing: -0.025em; }
 
-  /* Huruf berongga untuk pita berjalan. */
   .text-outline {
     color: transparent;
-    -webkit-text-stroke: 1.5px hsl(var(--foreground) / 0.85);
-  }
-  .text-outline-accent {
-    color: transparent;
-    -webkit-text-stroke: 1.5px hsl(var(--accent));
+    -webkit-text-stroke: 1.5px hsl(var(--foreground) / 0.3);
   }
 
   .noise { position: relative; }
@@ -306,10 +271,9 @@
   }
 
   .preserve-3d { transform-style: preserve-3d; }
+  .perspective { perspective: 1200px; }
 
-  /* ── Latar gradien bergerak (LatarGradien.tsx) ───────────────────
-     Gumpalan warna logo yang kabur dan melayang pelan. Yang dianimasikan
-     hanya transform, jadi dikerjakan GPU tanpa melukis ulang layar. */
+  /* ── Latar gradien bergerak (LatarGradien.tsx) — samar, biru. ───── */
   .latar-gradien {
     position: fixed;
     inset: 0;
@@ -317,31 +281,22 @@
     overflow: hidden;
     pointer-events: none;
     background:
-      radial-gradient(120% 80% at 50% 0%, hsl(var(--lg-dasar-atas)) 0%, transparent 70%),
+      radial-gradient(120% 70% at 50% 0%, hsl(var(--lg-dasar-atas)) 0%, transparent 70%),
       hsl(var(--background));
   }
   .latar-gradien > span {
     position: absolute;
     border-radius: 9999px;
-    filter: blur(90px);
+    filter: blur(100px);
     will-change: transform;
     animation-timing-function: ease-in-out;
     animation-iteration-count: infinite;
     animation-direction: alternate;
   }
-  .lg-1 { width: 62vmax; height: 62vmax; left: -18vmax; top: -22vmax; background: hsl(var(--lg-1)); animation: lgMelayang1 26s; }
-  .lg-2 { width: 54vmax; height: 54vmax; right: -16vmax; top: 18vh; background: hsl(var(--lg-2)); animation: lgMelayang2 32s; }
-  .lg-3 { width: 46vmax; height: 46vmax; left: 22vw; bottom: -20vmax; background: hsl(var(--lg-3)); animation: lgMelayang3 29s; }
-  .lg-4 { width: 34vmax; height: 34vmax; left: 46vw; top: 30vh; background: hsl(var(--lg-4)); animation: lgMelayang4 22s; }
-  .latar-gradien::after {
-    /* Butir halus supaya gradien tidak bergaris (banding). */
-    content: "";
-    position: absolute;
-    inset: 0;
-    opacity: 0.06;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  .perspective { perspective: 1200px; }
+  .lg-1 { width: 60vmax; height: 60vmax; left: -20vmax; top: -24vmax; background: hsl(var(--lg-1)); animation: lgMelayang1 30s; }
+  .lg-2 { width: 50vmax; height: 50vmax; right: -18vmax; top: 20vh; background: hsl(var(--lg-2)); animation: lgMelayang2 36s; }
+  .lg-3 { width: 44vmax; height: 44vmax; left: 20vw; bottom: -22vmax; background: hsl(var(--lg-3)); animation: lgMelayang3 33s; }
+  .lg-4 { width: 30vmax; height: 30vmax; left: 50vw; top: 34vh; background: hsl(var(--lg-4)); animation: lgMelayang4 26s; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -352,26 +307,21 @@
   }
 }
 
-/* ── Keyframes latar gradien ──────────────────────────────────────── */
 @keyframes lgMelayang1 {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
-  50%  { transform: translate3d(18vw, 12vh, 0) scale(1.15); }
-  100% { transform: translate3d(8vw, 30vh, 0) scale(0.95); }
+  100% { transform: translate3d(14vw, 22vh, 0) scale(1.1); }
 }
 @keyframes lgMelayang2 {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
-  50%  { transform: translate3d(-22vw, 18vh, 0) scale(0.9); }
-  100% { transform: translate3d(-10vw, -14vh, 0) scale(1.12); }
+  100% { transform: translate3d(-16vw, -10vh, 0) scale(1.08); }
 }
 @keyframes lgMelayang3 {
-  0%   { transform: translate3d(0, 0, 0) scale(1.05); }
-  50%  { transform: translate3d(-16vw, -24vh, 0) scale(1.2); }
-  100% { transform: translate3d(20vw, -8vh, 0) scale(0.9); }
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(14vw, -18vh, 0) scale(0.92); }
 }
 @keyframes lgMelayang4 {
-  0%   { transform: translate3d(0, 0, 0) scale(0.9); }
-  50%  { transform: translate3d(-24vw, 20vh, 0) scale(1.25); }
-  100% { transform: translate3d(14vw, -18vh, 0) scale(1); }
+  0%   { transform: translate3d(0, 0, 0) scale(0.95); }
+  100% { transform: translate3d(-18vw, 12vh, 0) scale(1.1); }
 }
 
 /* ── Keyframes (dipakai halaman lama) ─────────────────────────────── */

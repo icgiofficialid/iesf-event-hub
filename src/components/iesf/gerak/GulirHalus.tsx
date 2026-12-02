@@ -16,7 +16,7 @@ declare global {
 const GulirHalus = () => {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), anchors: { offset: -88 } });
+    const lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4) });
     window.__lenis = lenis;
     let raf = 0;
     const jalan = (t: number) => { lenis.raf(t); raf = requestAnimationFrame(jalan); };
