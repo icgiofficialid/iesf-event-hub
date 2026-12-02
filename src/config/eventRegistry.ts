@@ -213,7 +213,7 @@ export const EVENTS_REGISTRY: EventMeta[] = [
     status:               "upcoming",
     registrationOpen:     false, // Set true setelah sheetUrl & cover image final
     route:                "/events/borneo-iesf-2026",
-    shutdown:             false,
+    shutdown:             true,
     coverImage:          "https://res.cloudinary.com/dwhobhexj/image/upload/v1787220065/BorneoIESF-potret_szzqxe.png",
     coverImageLandscape: "https://res.cloudinary.com/dwhobhexj/image/upload/v1787220261/borneoIESF-landscape_kxv9ev.png",
     heroGradient:         "from-[#0B2B1E] via-[#133326] to-[#2F6B4F]",
