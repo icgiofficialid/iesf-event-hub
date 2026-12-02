@@ -20,6 +20,7 @@ import TeksMuncul from "@/components/iesf/gerak/TeksMuncul";
 import PitaBerjalan from "@/components/iesf/gerak/PitaBerjalan";
 import KartuMiring from "@/components/iesf/gerak/KartuMiring";
 import Partikel from "@/components/iesf/gerak/Partikel";
+import Paralaks from "@/components/iesf/gerak/Paralaks";
 import { pageMeta } from "@/components/iesf/siteData";
 import { useLang } from "@/components/LanguageProvider";
 import { useTheme } from "@/components/ThemeProvider";
@@ -49,6 +50,9 @@ const BIDANG = [
   { ikon: Zap, nama: "Physics & Energy" }, { ikon: HeartPulse, nama: "Health & Medicine" },
 ];
 
+/** Kecepatan paralaks kartu Tentang — berselang supaya kartu bertetangga bergeser berbeda. */
+const KECEPATAN_PILAR = [30, 70, 45, 60, 35];
+
 const statusEvent = (e: EventMeta) =>
   e.status === "ongoing" ? "Happening now" : e.registrationOpen ? "Registration open" : "Coming soon";
 
@@ -56,7 +60,7 @@ const statusEvent = (e: EventMeta) =>
 const KepalaSeksi = ({ label, judul, sorot, teks, tengah, aksi }: {
   label: string; judul: string; sorot?: string[]; teks?: string; tengah?: boolean; aksi?: React.ReactNode;
 }) => (
-  <div className={cn("flex flex-col gap-5", tengah ? "items-center text-center" : "sm:flex-row sm:items-end sm:justify-between")}>
+  <Paralaks kecepatan={24} className={cn("flex flex-col gap-5", tengah ? "items-center text-center" : "sm:flex-row sm:items-end sm:justify-between")}>
     <div className={cn("max-w-2xl", tengah && "mx-auto")}>
       <SectionReveal y={16}><span className="section-label">{label}</span></SectionReveal>
       <TeksMuncul teks={judul} sorot={sorot} className="mt-4 text-3xl leading-tight md:text-5xl" />
@@ -67,7 +71,7 @@ const KepalaSeksi = ({ label, judul, sorot, teks, tengah, aksi }: {
       )}
     </div>
     {aksi && <SectionReveal delay={0.15} y={16} className="shrink-0">{aksi}</SectionReveal>}
-  </div>
+  </Paralaks>
 );
 
 // ── HERO ──────────────────────────────────────────────────────────
@@ -101,8 +105,7 @@ const Hero = ({ next }: { next?: EventMeta }) => {
 
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.85 }}
             className="mt-8 flex flex-wrap gap-3">
-            <Link to="/register" className="btn-star">Register your team <ArrowUpRight className="h-4 w-4" /></Link>
-            <Link to="/events" className="btn-line">See upcoming fairs <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/events" className="btn-star">See upcoming fairs <ArrowRight className="h-4 w-4" /></Link>
           </motion.div>
         </motion.div>
 
@@ -144,6 +147,7 @@ const Hero = ({ next }: { next?: EventMeta }) => {
 // ── PITA BIDANG ───────────────────────────────────────────────────
 const PitaBidang = () => (
   <section aria-label="Competition fields" className="border-y border-border bg-surface/60 py-5 backdrop-blur-sm">
+    <Paralaks kecepatan={14}>
     <PitaBerjalan laju={2} className="mask-fade-x">
       {BIDANG.map(({ ikon: Ikon, nama }) => (
         <span key={nama} className="mx-3 inline-flex items-center gap-2.5 rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-semibold shadow-sm">
@@ -151,6 +155,7 @@ const PitaBidang = () => (
         </span>
       ))}
     </PitaBerjalan>
+    </Paralaks>
   </section>
 );
 
@@ -163,8 +168,9 @@ const Tentang = () => {
       <KepalaSeksi tengah label={meta.eyebrow[lang]} judul={meta.title[lang]} teks={meta.description[lang]} />
       <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-6">
         {PILAR.map(({ ikon: Ikon, judul, isi }, i) => (
-          <SectionReveal key={judul} delay={i * 0.08} x={i % 2 === 0 ? -40 : 40} y={0}
+          <Paralaks key={judul} kecepatan={KECEPATAN_PILAR[i]} skala
             className={cn(i < 3 ? "lg:col-span-2" : "lg:col-span-3", i === 4 && "md:col-span-2 lg:col-span-3")}>
+          <SectionReveal delay={i * 0.08} x={i % 2 === 0 ? -40 : 40} y={0} className="h-full">
             <KartuMiring sudut={5} className="h-full">
               <article className="glow-card group h-full p-7">
                 <span className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-110">
@@ -175,6 +181,7 @@ const Tentang = () => {
               </article>
             </KartuMiring>
           </SectionReveal>
+          </Paralaks>
         ))}
       </div>
     </section>
@@ -252,9 +259,12 @@ const EventMendatang = ({ events }: { events: EventMeta[] }) => {
         {kepala}
         <div className="container mt-12 flex snap-x gap-6 overflow-x-auto px-1 pb-6 [scrollbar-width:thin] lg:overflow-visible">
           {events.map((e, i) => (
-            <SectionReveal key={e.slug} delay={i * 0.1} x={60} y={0} className="snap-start"><KartuEvent event={e} /></SectionReveal>
+            <Paralaks key={e.slug} kecepatan={i % 2 === 0 ? 30 : 60} className="snap-start">
+              <SectionReveal delay={i * 0.1} x={60} y={0} className="h-full"><KartuEvent event={e} /></SectionReveal>
+            </Paralaks>
           ))}
-          <SectionReveal delay={events.length * 0.1} x={60} y={0} className="hidden flex-1 lg:block">
+          <Paralaks kecepatan={events.length % 2 === 0 ? 30 : 60} className="hidden flex-1 lg:block">
+          <SectionReveal delay={events.length * 0.1} x={60} y={0} className="h-full">
             <div className="flex h-full flex-col justify-center rounded-3xl border-2 border-dashed border-border p-8 text-center">
               <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary"><Calendar className="h-5 w-5" /></span>
               <p className="mt-4 text-xl font-bold">More fairs coming soon</p>
@@ -264,6 +274,7 @@ const EventMendatang = ({ events }: { events: EventMeta[] }) => {
               </button>
             </div>
           </SectionReveal>
+          </Paralaks>
         </div>
       </section>
     );
@@ -290,7 +301,7 @@ const Mitra = ({ lang }: { lang: "en" | "id" }) => {
       <div className="container">
         <KepalaSeksi tengah label={lang === "id" ? "Mitra & penyelenggara" : "Organised with"} judul={lang === "id" ? "Mitra kami" : "Our partners"} />
       </div>
-      <div className="mt-10 mask-fade-x">
+      <Paralaks kecepatan={40} className="mt-10 mask-fade-x">
         <PitaBerjalan laju={1.4}>
           {isi.map((logo, i) => (
             <button key={i} type="button" onClick={() => setSelected(logo)} title={logo.name}
@@ -299,7 +310,7 @@ const Mitra = ({ lang }: { lang: "en" | "id" }) => {
             </button>
           ))}
         </PitaBerjalan>
-      </div>
+      </Paralaks>
 
       <AnimatePresence>
         {selected && (
@@ -331,7 +342,8 @@ const Berita = () => {
         aksi={<button onClick={() => navigate("/news")} className="btn-line">All news <ArrowRight className="h-4 w-4" /></button>} />
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item, i) => (
-          <SectionReveal key={item.slug} delay={i * 0.1} className="h-full">
+          <Paralaks key={item.slug} kecepatan={[30, 65, 40][i % 3]} skala className="h-full">
+          <SectionReveal delay={i * 0.1} className="h-full">
             <KartuMiring sudut={5} className="h-full">
               <button type="button" onClick={() => navigate(`/news/${item.slug}`)}
                 className="glow-card group flex h-full w-full flex-col text-left">
@@ -351,6 +363,7 @@ const Berita = () => {
               </button>
             </KartuMiring>
           </SectionReveal>
+          </Paralaks>
         ))}
       </div>
     </section>
@@ -365,13 +378,14 @@ const Ajakan = () => {
   return (
     <section ref={ref} className="container pb-10 pt-6">
       <SectionReveal>
+        <Paralaks kecepatan={20}>
         <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#23288A] via-[#1F4FC0] to-[#1F5FD0] px-6 py-16 text-white shadow-[0_30px_60px_-30px_rgba(35,40,138,0.7)] md:px-16 md:py-20">
           <Partikel className="absolute inset-0" warna="255,255,255" rapat={0.5} />
           <motion.svg style={{ rotate: putar }} viewBox="0 0 40 40" aria-hidden
             className="absolute -right-10 -top-10 h-60 w-60 text-[#F9B90B] opacity-90 md:h-80 md:w-80">
             <path d="M20 0 Q21.5 18.5 40 20 Q21.5 21.5 20 40 Q18.5 21.5 0 20 Q18.5 18.5 20 0Z" fill="currentColor" />
           </motion.svg>
-          <div className="relative max-w-2xl">
+          <Paralaks kecepatan={-30} className="relative max-w-2xl">
             <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">Ready when you are</span>
             <TeksMuncul teks="Your prototype deserves an audience." className="mt-5 text-3xl leading-tight md:text-5xl" />
             <p className="mt-4 max-w-xl text-white/80">Register your team in a few minutes. Our committee will guide you from submission to the awarding night.</p>
@@ -381,8 +395,9 @@ const Ajakan = () => {
                 Read the FAQ
               </Link>
             </div>
-          </div>
+          </Paralaks>
         </div>
+        </Paralaks>
       </SectionReveal>
     </section>
   );
