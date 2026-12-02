@@ -247,7 +247,7 @@ export const EVENTS_REGISTRY: EventMeta[] = [
     subtitle:             "TIESF 2027",
     // TODO: guidebook tidak menyebut kota/venue spesifik - isi setelah dikonfirmasi panitia.
     location:             "Thailand",
-    dateRange:            "5-9 January 2027 (Tentative)",
+    dateRange:            "4-6 January 2027",
     registrationDeadline: "TBA",
     status:               "upcoming",
     // Sengaja FALSE - harga, venue, kontak, dan logo organizer belum ada di guidebook sumber.
