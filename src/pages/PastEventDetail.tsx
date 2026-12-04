@@ -82,9 +82,10 @@ const PastEventDetail = () => {
               )}
             </div>
           </div>
-          <nav className="mt-8 flex gap-2 text-sm font-semibold">
+          <nav className="mt-8 flex flex-wrap gap-2 text-sm font-semibold">
             <a href="#gallery" className="rounded-full bg-white px-4 py-2 text-slate-950 hover:bg-white/90">Gallery</a>
             <a href="#curation" className="rounded-full border border-white/30 px-4 py-2 hover:bg-white/10">Curation</a>
+            <Link to={`/winners/${slug}`} className="rounded-full border border-white/30 px-4 py-2 hover:bg-white/10">Winners & Press Release</Link>
           </nav>
         </div>
       </section>
