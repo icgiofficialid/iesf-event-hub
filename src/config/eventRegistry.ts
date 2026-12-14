@@ -249,9 +249,9 @@ export const EVENTS_REGISTRY: EventMeta[] = [
     location:             "Thailand",
     dateRange:            "4-6 January 2027",
     registrationDeadline: "TBA",
-    status:               "upcoming",
+    status:               "past",
     // Sengaja FALSE - harga, venue, kontak, dan logo organizer belum ada di guidebook sumber.
-    registrationOpen:     true,
+    registrationOpen:     false,
     route:                "/events/tiesf-2027",
     shutdown:             false,
     // TODO: belum ada cover image Cloudinary untuk TIESF.
