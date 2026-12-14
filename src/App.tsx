@@ -39,6 +39,8 @@ import Guide        from "@/pages/guide";
 import Register     from "@/pages/Register.tsx";
 import UpcomingEvents from "./pages/UpcomingEvents";
 import PastEvents   from "./pages/PastEvents";
+import Winners from "./pages/Winners";
+import WinnersDetail from "./pages/WinnersDetail";
 import PastEventDetail from "./pages/PastEventDetail";
 import ScrollToTop  from "./components/iesf/ScrollToTop.tsx";
 import News from "@/pages/News";
@@ -94,6 +96,8 @@ const App = () => (
               <Route path="/sertifikat"    element={<Sertifikat />} />
               <Route path="/media-coverage" element={<MediaCoverage />} />
               <Route path="/galery"        element={<Galery />} />
+              <Route path="/winners"       element={<Winners />} />
+              <Route path="/winners/:slug" element={<WinnersDetail />} />
               <Route path="/curation"      element={<Curation />} />
               <Route path="/curation/:akronim/:tahun" element={<CurationEdisi />} />
               <Route path="/faq"           element={<Faq />} />

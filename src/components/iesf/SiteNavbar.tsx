@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { label: { en: "Home",            id: "Beranda"         }, href: "/" },
   { label: { en: "Upcoming Events", id: "Event Mendatang" }, href: "/events" },
   { label: { en: "Past Events",     id: "Event Lalu"      }, href: "/past-events" },
+  { label: { en: "Winners",         id: "Pemenang"        }, href: "/winners" },
   { label: { en: "FAQ",             id: "FAQ"             }, href: "/faq" },
   { label: { en: "Contact Us",      id: "Kontak"          }, href: "/contact" },
   { label: { en: "News",            id: "Berita"          }, href: "/news" },
