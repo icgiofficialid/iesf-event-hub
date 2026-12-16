@@ -85,7 +85,7 @@ const App = () => (
               <Route path="/events/yiesf-2026" element={<YIESFDetail />} />
               <Route path="/events/biesf-2026" element={<BIESFDetail />} />
               <Route path="/events/siesf-2026" element={<SIESFDetail />} />
-              <Route path="/events/borneo-iesf-2026" element={<BorneoIESFDetail />} />
+              <Route path="/events/borneo-iesf-2027" element={<BorneoIESFDetail />} />
               <Route path="/events/tiesf-2027" element={<TIESFDetail />} />
               {/* Event dari dashboard ICGI — route spesifik di atas tetap menang */}
               <Route path="/events/:slug" element={<DashboardEventDetail />} />

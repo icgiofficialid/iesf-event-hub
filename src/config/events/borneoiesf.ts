@@ -5,7 +5,7 @@
 import type { EventDetailData } from "@/config/eventDetailTypes";
 
 const borneoiesf: EventDetailData = {
-  slug: "borneoiesf",
+  slug: "borneo-iesf-2027",
 
   // TODO: lengkapi/ganti logo mitra sesuai kebutuhan (lihat halaman
   // "Partnership" guidebook untuk daftar lengkap mitra nasional &
@@ -26,28 +26,28 @@ const borneoiesf: EventDetailData = {
   venue:   "Gedung Pusat Pengembangan Iptek dan Inovasi Gambut, Universitas Palangka Raya",
 
   labels: {
-    eventBadge:     "IESF · Borneo-IESF Competition 2026",
+    eventBadge:     "IESF · Borneo-IESF Competition 2027",
     heroBadge:      "Hybrid Competition · Palangka Raya, Indonesia",
     categoriesDesc: "Participants may register their projects under the following 8 competition categories.",
-    scheduleDesc:   "Borneo-IESF 2026 runs November 27–30, 2026, covering judging, private judging (selective), and the awarding ceremony — for both offline (Palangka Raya) and online (Zoom) participants.",
+    scheduleDesc:   "Borneo-IESF 2027 runs March 25–27, 2027, covering the Opening Ceremony & Judging Session, Free Time, and the Awarding Ceremony — for both offline (Palangka Raya) and online (Zoom) participants.",
   },
 
   stats: [
     { value: "8",     label: "Competition Categories" },
-    { value: "4",     label: "Days of Innovation" },
+    { value: "3",     label: "Days of Innovation" },
   ],
 
   regSteps: [
     "Choose your participant category (Indonesian or International) and competition format (Online or Offline).",
     "Review and agree to the Terms & Conditions for your chosen format.",
-    "Fill in the Registration Form with your team's biodata, school data, supervisor info, and project details before the Registration Deadline (October 27, 2026).",
-    "Complete payment before the Payment Deadline (November 3, 2026) via bank transfer or QRIS (Indonesian participants), then upload your payment proof. Transfer note: IESF2026_Leader Name_Name of Institution.",
-    "Submit your Full Paper (max 12 pages, English, Arial 12, A4) and poster before the Submission Deadline (November 3, 2026). Your Letter of Acceptance (LoA) will be sent to the team leader's email within 3 working days.",
+    "Fill in the Registration Form with your team's biodata, school data, supervisor info, and project details before the Registration Deadline (February 16, 2027).",
+    "Complete payment before the Payment Deadline (February 21, 2027) via bank transfer or QRIS (Indonesian participants), then upload your payment proof. Transfer note: IESF2027_Leader Name_Name of Institution.",
+    "Submit your Full Paper (max 12 pages, English, Arial 12, A4) and poster before the Submission Deadline (February 21, 2027). Your Letter of Acceptance (LoA) will be sent to the team leader's email within 3 working days.",
   ],
 
   about: {
     welcome:
-      "Borneo International Engineering Science Fair (Borneo-IESF) is an international science competition held for the first time in Palangka Raya as a platform for students to showcase their innovations, research, and projects in the fields of science, technology, and engineering, while fostering global collaboration and the development of critical and creative thinking skills. The event runs November 27–30, 2026 as a Hybrid Competition, with the Opening Ceremony & Judging Session Day 1 (Nov 27), Judging Session Day 2 (Nov 28), Private Judging Session (Selective) (Nov 29), and Awarding Ceremony (Nov 30).",
+      "Borneo International Engineering Science Fair (Borneo-IESF) is an international science competition held for the first time in Palangka Raya as a platform for students to showcase their innovations, research, and projects in the fields of science, technology, and engineering, while fostering global collaboration and the development of critical and creative thinking skills. The event runs March 25–27, 2027 as a Hybrid Competition, featuring the Opening Ceremony & Judging Session (Mar 25), Free Time (Mar 26), and Awarding Ceremony (Mar 27).",
     background:
       "The competition categories in Borneo-IESF include: Mathematics, Science & Technology, Environmental, IoT & Robotics, Informatics & Artificial Intelligence, Life Sciences, Social Sciences & Humanities, Physics, Energy & Engineering, and Health & Medicine. Participants are students from Elementary, Secondary, and University level. Each team consists of a maximum of 4 persons (1 leader & 3 members), accompanied by 1 supervisor.",
     objectives: [
@@ -132,32 +132,24 @@ const borneoiesf: EventDetailData = {
   scheduleOffline: [
     {
       day: 1,
-      date:  "November 27, 2026",
-      title: "Opening Ceremony & Judging Session Day 1",
+      date:  "March 25, 2027",
+      title: "Opening Ceremony & Judging Session",
       items: [
         { time: "08:00 AM – 09:00 AM", description: "Opening Ceremony for Offline Participants", location: "Palangka Raya, Kalimantan Tengah" },
-        { time: "10:00 AM – 04:00 PM", description: "Offline Judging Session Day 1",             location: "Palangka Raya, Kalimantan Tengah" },
+        { time: "10:00 AM – 04:00 PM", description: "Offline Judging Session",                   location: "Palangka Raya, Kalimantan Tengah" },
       ],
     },
     {
       day: 2,
-      date:  "November 28, 2026",
-      title: "Judging Session Day 2 (Tentative)",
+      date:  "March 26, 2027",
+      title: "Free Time",
       items: [
-        { time: "10:00 AM – 04:00 PM", description: "Offline Judging Session Day 2 (Tentative)", location: "Palangka Raya, Kalimantan Tengah" },
+        { time: "TBA", description: "Free Time", location: "Palangka Raya, Kalimantan Tengah" },
       ],
     },
     {
       day: 3,
-      date:  "November 29, 2026",
-      title: "Private Judging Session (Selective)",
-      items: [
-        { time: "08:00 AM – 11:00 AM", description: "Private Judging Session for Offline Participants (PowerPoint, 5 min presentation + 5 min Q&A)", location: "Palangka Raya, Kalimantan Tengah" },
-      ],
-    },
-    {
-      day: 4,
-      date:  "November 30, 2026",
+      date:  "March 27, 2027",
       title: "Awarding Ceremony",
       items: [
         { time: "10:00 AM – Finish", description: "Awarding Ceremony for Offline Participants", location: "Palangka Raya, Kalimantan Tengah" },
@@ -168,26 +160,15 @@ const borneoiesf: EventDetailData = {
   scheduleOnline: [
     {
       day: 1,
-      date:  "November 28, 2026",
-      title: "Opening Ceremony & Judging Session Day 1",
+      date:  "March 25, 2027",
+      title: "Opening Ceremony & Judging Session",
       items: [
-        { time: "08:30 AM – Finish", description: "Opening Ceremony & Online Judging Session Day 1", location: "ZOOM (Jakarta Time GMT+7)" },
-      ],
-    },
-    {
-      day: 2,
-      date:  "November 29, 2026",
-      title: "Judging Session Day 2 (Tentative)",
-      items: [
-        { time: "10:00 AM – Finish", description: "Online Judging Session Day 2 (Tentative)", location: "ZOOM (Jakarta Time GMT+7)" },
+        { time: "08:30 AM – Finish", description: "Opening Ceremony & Online Judging Session", location: "ZOOM (Jakarta Time GMT+7)" },
       ],
     },
     {
       day: 3,
-      // Guidebook: tabel "Event Itinerary" bilang Nov 29, tapi tabel "Tentative Time
-      // Schedule Online" ada typo (tanggal hilang, cuma tertulis "November th, 2026").
-      // Dipakai Nov 29 mengikuti tabel Itinerary yang lebih lengkap — cek ulang ke panitia.
-      date:  "November 29, 2026",
+      date:  "March 27, 2027",
       title: "Awarding Ceremony",
       items: [
         { time: "02:00 PM – Finish", description: "Awarding Ceremony for Online Participants", location: "ZOOM (Jakarta Time GMT+7)" },
