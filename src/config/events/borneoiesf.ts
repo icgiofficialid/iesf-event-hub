@@ -40,9 +40,9 @@ const borneoiesf: EventDetailData = {
   regSteps: [
     "Choose your participant category (Indonesian or International) and competition format (Online or Offline).",
     "Review and agree to the Terms & Conditions for your chosen format.",
-    "Fill in the Registration Form with your team's biodata, school data, supervisor info, and project details before the Registration Deadline (February 16, 2027).",
-    "Complete payment before the Payment Deadline (February 21, 2027) via bank transfer or QRIS (Indonesian participants), then upload your payment proof. Transfer note: IESF2027_Leader Name_Name of Institution.",
-    "Submit your Full Paper (max 12 pages, English, Arial 12, A4) and poster before the Submission Deadline (February 21, 2027). Your Letter of Acceptance (LoA) will be sent to the team leader's email within 3 working days.",
+    "Fill in the online Registration Form with your team's biodata, school data, supervisor info, and project details before the Registration Deadline (February 16, 2027).",
+    "Once your registration is accepted, log in to the dashboard and pay your invoice on the Bills page before the Payment Deadline (February 21, 2027), following the payment instructions shown there.",
+    "Submit your Full Paper (max 12 pages, English, Arial 12, A4) and poster through the dashboard before the Submission Deadline (February 21, 2027). Your Letter of Acceptance (LoA) will be sent to the team leader's email.",
   ],
 
   about: {

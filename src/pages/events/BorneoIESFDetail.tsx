@@ -478,7 +478,7 @@ const STEP_TITLES = [
   "Select Format",
   "Terms & Rules",
   "Registration Form",
-  "Payment & Proof",
+  "Payment",
   "Paper & LoA",
 ];
 

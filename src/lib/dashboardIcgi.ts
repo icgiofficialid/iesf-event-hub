@@ -232,6 +232,8 @@ export function muatEventDashboard(): Promise<void> {
         if (statis?.shutdown) continue;
         if (h.meta.dashboardAcronym) slugKeSeri[h.meta.slug] = h.meta.dashboardAcronym;
         if (!statis) EVENTS_REGISTRY.push(h.meta);
+        // Event registry yang pendaftarannya lewat dashboard: buka/tutup ikut sakelar di sana.
+        else if (statis.dashboardAcronym) statis.registrationOpen = h.meta.registrationOpen;
         albumDashboard.push(...h.album);
         liputanDashboard.push(...h.liputan);
         for (const l of h.liputan) {
