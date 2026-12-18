@@ -221,15 +221,6 @@ export function muatEventDashboard(): Promise<void> {
         }));
       }));
 
-      // Event yang ditulis di registry tetapi ber-slug lain di dashboard → satu kartu.
-      for (const h of per.flat()) {
-        const kartu = h && EVENTS_REGISTRY.find(e => e.dashboardSlug === h.meta.slug);
-        if (!h || !kartu) continue;
-        kartu.registrationOpen = h.meta.registrationOpen;
-        h.meta.slug = kartu.slug;
-        for (const x of [...h.album, ...h.liputan]) x.eventSlug = kartu.slug;
-      }
-
       // Seri yang semua edisinya disembunyikan di situs (shutdown) tidak ikut halaman Curation.
       const tampil = new Set(per.flat().filter(h => h && !EVENTS_REGISTRY.find(e => e.slug === h.meta.slug)?.shutdown)
         .map(h => h!.meta.dashboardAcronym));
@@ -241,6 +232,8 @@ export function muatEventDashboard(): Promise<void> {
         if (statis?.shutdown) continue;
         if (h.meta.dashboardAcronym) slugKeSeri[h.meta.slug] = h.meta.dashboardAcronym;
         if (!statis) EVENTS_REGISTRY.push(h.meta);
+        // Event registry yang pendaftarannya lewat dashboard: buka/tutup ikut sakelar di sana.
+        else if (statis.dashboardAcronym) statis.registrationOpen = h.meta.registrationOpen;
         albumDashboard.push(...h.album);
         liputanDashboard.push(...h.liputan);
         for (const l of h.liputan) {

@@ -82,12 +82,6 @@ export interface EventMeta {
   dashboardAcronym?: string;
   /** Tahun edisi dashboard (untuk `?tahun=`); kosong = edisi yang dipin. */
   dashboardYear?: string;
-  /**
-   * Slug edisi di dashboard bila berbeda dari `slug` di file ini. Edisi itu
-   * digabung ke kartu ini (tidak jadi kartu kedua) dan sakelar Pendaftaran
-   * dashboard mengisi `registrationOpen`.
-   */
-  dashboardSlug?: string;
 }
 
 // ================================================================
@@ -226,7 +220,6 @@ export const EVENTS_REGISTRY: EventMeta[] = [
 
     // Pendaftaran penuh lewat dashboard ICGI (formulir, harga, buka/tutup) — tidak lagi Google Sheet.
     dashboardAcronym: "BORNEOIESF",
-    dashboardSlug: "borneo-iesf-2026",
     sheet: {
       sheetUrl: "",
       targets: { "indo-online": "", "indo-offline": "", "inter-online": "", "inter-offline": "" },
