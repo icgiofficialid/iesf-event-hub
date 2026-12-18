@@ -169,7 +169,7 @@ export const EVENTS_REGISTRY: EventMeta[] = [
     title: "Semarang International Engineering Science Fair",
     subtitle: "SIESF 2026",
     location: "Semarang, Indonesia",
-    dateRange: "TBA, 2026",
+    dateRange: "December 7–9, 2026",
     registrationDeadline: "TBA",
     status: "past",
     registrationOpen: false, // Set true setelah tanggal & sheetUrl final
