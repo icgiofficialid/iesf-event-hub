@@ -82,6 +82,12 @@ export interface EventMeta {
   dashboardAcronym?: string;
   /** Tahun edisi dashboard (untuk `?tahun=`); kosong = edisi yang dipin. */
   dashboardYear?: string;
+  /**
+   * Slug edisi di dashboard bila berbeda dari `slug` di file ini. Edisi itu
+   * digabung ke kartu ini (tidak jadi kartu kedua) dan sakelar Pendaftaran
+   * dashboard mengisi `registrationOpen`.
+   */
+  dashboardSlug?: string;
 }
 
 // ================================================================
@@ -211,32 +217,19 @@ export const EVENTS_REGISTRY: EventMeta[] = [
     dateRange: "March 25–27, 2027",
     registrationDeadline: "February 16, 2027",
     status: "upcoming",
-    registrationOpen: false, // Set true setelah sheetUrl & cover image final
+    registrationOpen: false, // Diisi otomatis dari sakelar Pendaftaran di dashboard
     route: "/events/borneo-iesf-2027",
     shutdown: false,
     coverImage: "https://res.cloudinary.com/dwhobhexj/image/upload/v1787220065/BorneoIESF-potret_szzqxe.png",
     coverImageLandscape: "https://res.cloudinary.com/dwhobhexj/image/upload/v1787220261/borneoIESF-landscape_kxv9ev.png",
     heroGradient: "from-[#0B2B1E] via-[#133326] to-[#2F6B4F]",
 
-
-    // Harga khusus Borneo-IESF — sesuai guidebook (ubah bebas di sini kalau ada perubahan)
-    pricing: {
-      "Online Competition": "IDR 750.000",
-      "Offline Competition": "IDR 3.000.000",
-      "Online Competition (E-Certificate Only)": "USD 50",
-      "Online Competition + one medal/team and Certificate for each member + shipping fee (SOUTH EAST ASIA)": "USD 225",
-      "Online Competition + one medal/team and Certificate for each member + shipping fee (Exclude SOUTH EAST ASIA)": "USD 275",
-      "Offline Competition (International)": "USD 400",
-    },
-
+    // Pendaftaran penuh lewat dashboard ICGI (formulir, harga, buka/tutup) — tidak lagi Google Sheet.
+    dashboardAcronym: "BORNEOIESF",
+    dashboardSlug: "borneo-iesf-2026",
     sheet: {
-      sheetUrl: "https://script.google.com/macros/s/AKfycbz8eV9sq5EcM3QZQRVV1vz3eIVidERe4_pDG_KyGaVt8HcuaoC8ZbhcVp5Xv-CD7sIt/exec",
-      targets: {
-        "indo-online": "indo-online",
-        "indo-offline": "indo-offline",
-        "inter-online": "inter-online",
-        "inter-offline": "inter-offline",
-      },
+      sheetUrl: "",
+      targets: { "indo-online": "", "indo-offline": "", "inter-online": "", "inter-offline": "" },
     },
   },
 

@@ -11,7 +11,7 @@
 // ================================================================
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import GelembungKurasi from "@/components/kurasi/GelembungKurasi"; // gelembung Proses Kurasi (pola situs IYSA)
 import GulirHalus from "@/components/iesf/gerak/GulirHalus";
 import LatarGradien from "@/components/iesf/gerak/LatarGradien";
@@ -86,6 +86,7 @@ const App = () => (
               <Route path="/events/biesf-2026" element={<BIESFDetail />} />
               <Route path="/events/siesf-2026" element={<SIESFDetail />} />
               <Route path="/events/borneo-iesf-2027" element={<BorneoIESFDetail />} />
+              <Route path="/events/borneo-iesf-2026" element={<Navigate to="/events/borneo-iesf-2027" replace />} />
               <Route path="/events/tiesf-2027" element={<TIESFDetail />} />
               {/* Event dari dashboard ICGI — route spesifik di atas tetap menang */}
               <Route path="/events/:slug" element={<DashboardEventDetail />} />

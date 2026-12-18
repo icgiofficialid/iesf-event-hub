@@ -221,6 +221,15 @@ export function muatEventDashboard(): Promise<void> {
         }));
       }));
 
+      // Event yang ditulis di registry tetapi ber-slug lain di dashboard → satu kartu.
+      for (const h of per.flat()) {
+        const kartu = h && EVENTS_REGISTRY.find(e => e.dashboardSlug === h.meta.slug);
+        if (!h || !kartu) continue;
+        kartu.registrationOpen = h.meta.registrationOpen;
+        h.meta.slug = kartu.slug;
+        for (const x of [...h.album, ...h.liputan]) x.eventSlug = kartu.slug;
+      }
+
       // Seri yang semua edisinya disembunyikan di situs (shutdown) tidak ikut halaman Curation.
       const tampil = new Set(per.flat().filter(h => h && !EVENTS_REGISTRY.find(e => e.slug === h.meta.slug)?.shutdown)
         .map(h => h!.meta.dashboardAcronym));
