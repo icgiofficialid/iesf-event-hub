@@ -22,6 +22,11 @@ const PastEvents = () => {
       .map(e => e.slug)
   );
 
+  // Slug → sampul dari registry, sama seperti di Upcoming Events
+  const coverBySlug = new Map(
+    getVisibleEvents().map(e => [e.slug, e.coverImageLandscape ?? e.coverImage])
+  );
+
   const pastEvents = rawEvents.filter(
     (e) =>
       e.status === "past" &&
@@ -78,12 +83,24 @@ const PastEvents = () => {
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {pastEvents.map((event, i) => (
-              <SectionReveal key={event.id} delay={i * 0.07}>
-                <Link to={`/past-events/${event.slug}`} className="block rounded-2xl border border-border/70 bg-panel overflow-hidden opacity-80 grayscale hover:grayscale-0 hover:opacity-100 hover:border-primary/50 transition-all duration-300">
-                  <div className={`h-44 bg-gradient-to-br ${event.coverGradient} flex items-end p-4`}>
-                    <div>
-                      <p className="text-white/60 text-[10px] uppercase tracking-widest">{event.subtitle}</p>
-                      <h3 className="text-white text-sm font-bold mt-1">{event.title}</h3>
+              <SectionReveal key={event.id} delay={i * 0.07} className="h-full">
+                <Link to={`/past-events/${event.slug}`} className="group block h-full rounded-2xl border border-border/70 bg-panel overflow-hidden shadow-sm hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300">
+                  <div className={`relative h-52 bg-gradient-to-br ${event.heroGradient ?? event.coverGradient ?? "from-primary/80 to-primary"} flex items-end`}>
+                    {coverBySlug.get(event.slug) && (
+                      <img
+                        src={coverBySlug.get(event.slug)}
+                        alt=""
+                        className="absolute inset-0 w-full h-full object-cover opacity-20"
+                      />
+                    )}
+                    <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 px-3 py-1 text-xs font-semibold text-white">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                      {event.type}
+                    </div>
+                    <div className="absolute top-3 right-3 text-white/50 text-[10px] tracking-widest font-bold">IESF</div>
+                    <div className="relative w-full bg-gradient-to-t from-black/70 to-transparent px-4 pb-4 pt-8">
+                      <p className="text-white/60 text-[10px] uppercase tracking-[0.2em] mb-1">{event.subtitle}</p>
+                      <h3 className="text-white text-sm font-bold leading-tight line-clamp-2">{event.title}</h3>
                     </div>
                   </div>
                   <div className="p-4 space-y-1.5 text-xs text-muted-foreground">
